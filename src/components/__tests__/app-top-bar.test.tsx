@@ -1,4 +1,4 @@
-import { AppTopBar } from '@/components/navigation';
+import { AppTopBar, StackTopBar } from '@/components/navigation';
 import { brand } from '@/config/brand';
 import i18n from '@/i18n';
 import { fireEvent, renderWithProviders, screen } from '@/test/render';
@@ -20,6 +20,13 @@ describe('AppTopBar', () => {
     await renderWithProviders(<AppTopBar {...tabProps(navigateToTab)} />);
     await fireEvent.press(await screen.findByRole('tab', { name: 'Explore' }));
     expect(navigateToTab).toHaveBeenCalledWith('explore-1');
+  });
+
+  it('keeps the store navigation and the sign-in button on screens outside the tabs', async () => {
+    await renderWithProviders(<StackTopBar title="Kingston NV3" />);
+    expect(await screen.findByRole('tab', { name: 'Catalog' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeOnTheScreen();
+    expect(screen.getByText('Kingston NV3')).toBeOnTheScreen();
   });
 
   it('compact: hides the brand name, keeps the tabs', async () => {

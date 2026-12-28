@@ -16,23 +16,25 @@ import { visibleTabs } from '../visible-tabs';
 import { TopTabs, type TopTab } from './top-tabs';
 import { UserMenu } from './user-menu';
 
-type Props = BottomTabBarProps & {
+type TopBarProps = {
+  tabs: TopTab[];
+  /** -1 when the current screen isn't one of the tabs */
+  activeIndex: number;
   /** Tablet: hides the brand name and the user's first name to make room for the tabs. */
   compact?: boolean;
 };
 
 /**
- * Horizontal tab bar for tablet/desktop (alternative to AppSidebar, chosen with
- * `brand.navigation.wide = 'header'`): brand, tabs with a sliding underline, theme toggle and
- * user menu. Aligned with the page content width. Look: `brand.header`.
+ * Tab navigator bar for tablet/desktop (alternative to AppSidebar, chosen with
+ * `brand.navigation.wide = 'header'`). Screens outside the tabs show the same bar with StackTopBar.
  */
-export function AppTopBar({ state, descriptors, navigateToTab, compact }: Props) {
-  const { t } = useTranslation();
+export function AppTopBar({
+  state,
+  descriptors,
+  navigateToTab,
+  compact,
+}: BottomTabBarProps & Pick<TopBarProps, 'compact'>) {
   const palette = useHeaderPalette();
-  const { isDark } = useTheme();
-  const { setThemeMode } = useAppStore();
-  const { gutter } = useResponsive();
-
   const visible = visibleTabs({ state, descriptors });
   const tabs: TopTab[] = visible.map(({ route, index, options }) => {
     const focused = state.index === index;
@@ -44,6 +46,16 @@ export function AppTopBar({ state, descriptors, navigateToTab, compact }: Props)
       icon: options.tabBarIcon?.({ focused, color: focused ? palette.activeFg : palette.muted, size: 20 }),
     };
   });
+  return <TopBar tabs={tabs} activeIndex={visible.findIndex((v) => v.index === state.index)} compact={compact} />;
+}
+
+/** Brand, tabs with a sliding underline, theme toggle and account. Look: `brand.header`. */
+export function TopBar({ tabs, activeIndex, compact }: TopBarProps) {
+  const { t } = useTranslation();
+  const palette = useHeaderPalette();
+  const { isDark } = useTheme();
+  const { setThemeMode } = useAppStore();
+  const { gutter } = useResponsive();
 
   return (
     <SafeAreaView
@@ -64,7 +76,7 @@ export function AppTopBar({ state, descriptors, navigateToTab, compact }: Props)
           )}
         </View>
         <View style={styles.tabs}>
-          <TopTabs tabs={tabs} activeIndex={visible.findIndex((v) => v.index === state.index)} compact={compact} />
+          <TopTabs tabs={tabs} activeIndex={activeIndex} compact={compact} />
         </View>
         <View style={styles.actions}>
           <IconButton

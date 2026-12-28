@@ -4,11 +4,14 @@ import { StyleSheet, View } from 'react-native';
 import { Badge, IconButton } from 'react-native-paper';
 
 import { useCart } from '@/hooks/use-cart';
+import { useResponsive } from '@/hooks/use-responsive';
 
-/** Cart shortcut for screens without the tab bar. */
+/** Cart shortcut for phone screens without the tab bar (wide screens always show the cart in the top bar). */
 export function CartButton() {
   const { t } = useTranslation();
   const { count } = useCart();
+  const { isWide } = useResponsive();
+  if (isWide) return null;
   return (
     <View>
       <IconButton

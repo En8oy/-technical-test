@@ -16,8 +16,8 @@ const schema = z.object({
   /** Base URL for api(). Public catalog API, no credentials needed. */
   apiUrl: z.url().default('https://www.cyberpuerta.mx/api-internal/hiring'),
   /** PostHog project token (phc_…): public, write-only. Empty = analytics stay on the device. */
-  posthogKey: z.string().startsWith('phc_').optional(),
-  posthogHost: z.url().default('https://us.i.posthog.com'),
+  posthogKey: z.string().startsWith('phc_').optional().catch(undefined), // a typo must not take the store down
+  posthogHost: z.url().default('https://us.i.posthog.com').catch('https://us.i.posthog.com'),
 });
 
 const parsed = schema.safeParse({

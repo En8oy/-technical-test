@@ -52,6 +52,7 @@ How this app was built with AI: what was asked, what was decided, and what had t
 | No sign-in needed | Skeleton's login wall | Reviewers and shoppers must get in directly |
 | Own brand (Voltio) | Cyberpuerta's logo | It must not look like an official site |
 | 11:21 | Do the tracking with a marketing event detector that captures custom events, such as time spent in the app and how many people viewed a product | A tracking structure backed by our own database model | There is no database model available. The events give administrators and management the data to decide what to do with each product, for example restocking more or less depending on demand. |
+| 11:34 | Use a top header for navigation | A sidebar | There are few options and the challenge doesn't require more filters. If products had tags, more filters, more categories or sections, a sidebar would be the better choice. |
 
 ### Corrections to AI output
 
@@ -64,11 +65,14 @@ How this app was built with AI: what was asked, what was decided, and what had t
 | Compatibility rule | It suggested the Adata SC750, a portable USB drive that the API lists as internal M.2 | Corrected by SKU, and upgrades can't be slower |
 | Speed parsing | "1.000MB/s" was read as 1 | Thousands separators handled and tested |
 | Search | "pcie 5" returned 117 products because "5" matched almost anything | The generation is matched as one term |
+| Header outside the tabs | On wide screens the product page replaced the store header, so navigation and sign-in disappeared. I noticed it while using the site | The store header stays on every page, with a sign-in button |
+| Template cleanup | It removed the admin role together with the sample screens, and the metrics needed it | Admin sign-in restored: it opens the stats directly |
+| Analytics settings | A mistyped PostHog key would have stopped the whole store from opening | An invalid key only turns PostHog off |
 | Filter panel | Dozens of options with 0 results | Hidden unless selected |
 
 ### Verification
 
-- 70 automated tests: search, stock limits, cart changes, recommendations, partial API failures and out-of-order responses.
+- 85 automated tests: search, stock limits, cart changes, recommendations, partial API failures and out-of-order responses.
 - Whole purchase flow in emulated phone size, plus tablet and desktop, light and dark. Not tested on a physical phone or as a native build.
 - Scrolling through the catalog (desktop computer, development build): 16.6 ms median frame, 24.5 ms at the 95th percentile, at most 51 cards mounted.
 - The API's `slow`, `empty` and `error` modes, including recovery with "Retry". They can be opened with `/?simulate=error`.
@@ -82,6 +86,7 @@ How this app was built with AI: what was asked, what was decided, and what had t
 
 ## Shopper analytics (built in a separate branch)
 
+- **How to see it:** Sign in → "Entrar como admin (ver métricas)". The panel shows the activity of the same device, so browse and place a demo order as a guest first.
 - **Goal:** let the admin see which products attract shoppers, which upsells and downsells work, and which carts are abandoned.
 - **Guests are anonymous:** a random id saved on the device. No sign-in, name or email is sent. The privacy notice was updated because it said that no data left the device.
 - **Two destinations:** the in-app panel (`/admin`) only knows this device. PostHog receives every shopper's events over HTTP, without an SDK. Showing PostHog's data inside the app needs a private key, so it needs a server.

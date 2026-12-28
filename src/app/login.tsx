@@ -99,7 +99,12 @@ export default function LoginScreen() {
           contentStyle={styles.cta}>
           {t('auth.login.useDemo')}
         </Button>
-        <Button mode="text" onPress={() => signInAs(brand.demoAdmin)} disabled={isSubmitting} contentStyle={styles.cta}>
+        <Button
+          mode="outlined"
+          icon="chart-bar"
+          onPress={() => signInAs(brand.demoAdmin)}
+          disabled={isSubmitting}
+          contentStyle={styles.cta}>
           {t('auth.login.useDemoAdmin')}
         </Button>
       </View>

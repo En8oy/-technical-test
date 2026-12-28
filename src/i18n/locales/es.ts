@@ -38,6 +38,7 @@ const es: Translation = {
     collapseSidebar: 'Contraer menú lateral',
     expandSidebar: 'Expandir menú lateral',
     catalog: 'Catálogo',
+    back: 'Volver',
     profile: 'Cuenta',
     product: 'Producto',
     login: 'Iniciar sesión',
@@ -62,7 +63,7 @@ const es: Translation = {
       noAccount: '¿No tienes cuenta?',
       signUp: 'Regístrate',
       useDemo: 'Usar la cuenta demo',
-      useDemoAdmin: 'Usar el admin de demostración',
+      useDemoAdmin: 'Entrar como admin (ver métricas)',
       legalLinks: 'Términos y condiciones · Privacidad',
     },
     register: {

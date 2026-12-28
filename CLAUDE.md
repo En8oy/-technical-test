@@ -68,6 +68,8 @@ Store on top of the hiring catalog API. **Reuse what exists before creating some
 
 ## 5. Access
 - The store is public. Signing in is optional (mock auth) and must never block browsing or buying.
+- The demo admin (`brand.demoAdmin`, `isAdmin(user)`) opens `/admin`. It is only hidden, not protected: never show private data there.
+- Shopper events: `track()` in `src/data/analytics` (typed events). The admin's own browsing is not counted.
 
 ## 6. Mandatory stack: ALWAYS use it
 - **UI: React Native Paper (MD3).** `Button`, `TextInput`, `Card`, `List.Item`, `Chip`, `Searchbar`, `Dialog` + `Portal`, `SegmentedButtons`, `Avatar`, `Icon`, `IconButton`, `Text` with `variant`. Don't hand-roll buttons, inputs or cards. Don't use shadcn, Tamagui or NativeWind.

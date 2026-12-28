@@ -72,6 +72,9 @@
   "private": true,
   "jest": {
     "preset": "jest-expo",
+    "modulePathIgnorePatterns": [
+      "<rootDir>/.claude/"
+    ],
     "setupFiles": [
       "<rootDir>/jest.setup.ts"
     ],

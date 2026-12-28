@@ -10,6 +10,7 @@ import { PaperProvider } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppError } from '@/components/app-error';
+import { StackTopBar } from '@/components/navigation';
 import { ToastProvider } from '@/components/toast';
 import { LoadingState } from '@/components/ui';
 import { NavThemeDark, NavThemeLight, PaperDark, PaperLight } from '@/constants/paper-theme';
@@ -17,6 +18,7 @@ import { isAdmin } from '@/data/auth';
 import { AppStoreProvider, useAppStore } from '@/data/store';
 import { useStoreTracking } from '@/hooks/use-analytics';
 import { useDocumentTitle } from '@/hooks/use-document-title';
+import { useResponsive } from '@/hooks/use-responsive';
 import { useTheme } from '@/hooks/use-theme';
 import i18n, { LANGUAGES, resolveLanguage } from '@/i18n'; // importing initializes i18next
 import { registerServiceWorker } from '@/lib/pwa';
@@ -57,6 +59,7 @@ function useServiceWorker() {
 function Shell() {
   const { t } = useTranslation();
   const { isDark } = useTheme();
+  const { isWide } = useResponsive();
   const { user, hydrated } = useAppStore();
   const isAuthed = !!user;
   useApplyLanguage();
@@ -79,6 +82,9 @@ function Shell() {
               screenOptions={{
                 headerBackButtonDisplayMode: 'minimal',
                 headerShadowVisible: false,
+                header: isWide
+                  ? ({ options }) => <StackTopBar title={options.title} actions={options.headerRight?.({})} />
+                  : undefined,
                 // Native slide on iOS & Android (web uses <PageTransition> inside <Screen>).
                 animation: 'ios_from_right',
               }}>
@@ -98,7 +104,7 @@ function Shell() {
               </Stack.Protected>
 
               {/* Only for guests */}
-              <Stack.Protected guard={!isAuthed} redirectTo="(tabs)">
+              <Stack.Protected guard={!isAuthed} redirectTo={isAdmin(user) ? 'admin' : '(tabs)'}>
                 <Stack.Screen name="login" options={{ title: t('nav.login') }} />
                 <Stack.Screen name="register" options={{ title: t('nav.register') }} />
                 <Stack.Screen name="forgot-password" options={{ title: t('nav.forgotPassword') }} />

@@ -41,6 +41,7 @@ const en = {
     collapseSidebar: 'Collapse sidebar',
     expandSidebar: 'Expand sidebar',
     catalog: 'Catalog',
+    back: 'Back',
     profile: 'Account',
     product: 'Product',
     login: 'Sign in',
@@ -65,7 +66,7 @@ const en = {
       noAccount: "Don't have an account?",
       signUp: 'Sign up',
       useDemo: 'Use the demo account',
-      useDemoAdmin: 'Use the demo admin',
+      useDemoAdmin: 'Sign in as admin (see stats)',
       legalLinks: 'Terms and conditions · Privacy',
     },
     register: {
