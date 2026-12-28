@@ -1,0 +1,39 @@
+name: Security
+
+# Known vulnerabilities, known malicious packages and supply-chain tampering (scripts/security-check.mjs).
+# The daily run catches advisories published after a dependency was added, with no code change.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  OSV_SCANNER_VERSION: v2.8.1
+
+jobs:
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      # --ignore-scripts: no dependency gets to run code before it has been checked
+      - run: npm ci --ignore-scripts
+      - name: Install osv-scanner (checksum verified)
+        run: |
+          base="https://github.com/google/osv-scanner/releases/download/${OSV_SCANNER_VERSION}"
+          curl -sSfL -o osv-scanner_linux_amd64 "$base/osv-scanner_linux_amd64"
+          curl -sSfL -o osv-sums "$base/osv-scanner_SHA256SUMS"
+          grep " osv-scanner_linux_amd64$" osv-sums | sha256sum -c -
+          chmod +x osv-scanner_linux_amd64
+          echo "OSV_SCANNER=$PWD/osv-scanner_linux_amd64" >> "$GITHUB_ENV"
+      - name: Security check
+        run: npm run security

@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # scripts/generate-pwa.mjs needs native TS type stripping (Node >= 22.18)
+          cache: npm
+      - run: npm ci
+      - name: Format
+        run: npx prettier --check "src/**/*.{ts,tsx}" "scripts/**/*.mjs" app.config.ts public/sw.js
+      - name: Typecheck, lint and tests
+        run: npm run check
+      - name: Web build
+        run: npm run build:web
