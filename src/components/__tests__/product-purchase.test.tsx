@@ -18,13 +18,13 @@ describe('ProductPurchase', () => {
 
     await fireEvent.press(more());
     await fireEvent.press(add());
-    expect(await screen.findByText('Go to cart (2)')).toBeOnTheScreen();
+    expect(await screen.findByText('2 in your cart')).toBeOnTheScreen();
 
     // Only one of the three is left: it can be added, but not two
     expect(more()).toBeDisabled();
     expect(screen.getByText('Maximum: 1 more')).toBeOnTheScreen();
     await fireEvent.press(add());
-    expect(await screen.findByText('Go to cart (3)')).toBeOnTheScreen();
+    expect(await screen.findByText('3 in your cart')).toBeOnTheScreen();
     expect(add()).toBeDisabled();
     expect(screen.getByText('You have every unit available')).toBeOnTheScreen();
   });

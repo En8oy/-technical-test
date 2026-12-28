@@ -19,9 +19,10 @@ describe('cart lines', () => {
     expect(setLine(addToLine([], item), item, 0)).toEqual([]);
   });
 
-  it('adds up units and subtotal', () => {
+  it('counts products, not units, and adds up the subtotal', () => {
     const cart = addToLine(addToLine([], item, 2), { ...item, id: 'b', price: 50 });
-    expect([cartCount(cart), cartSubtotal(cart)]).toEqual([3, 250]);
+    expect([cartCount(cart), cartSubtotal(cart)]).toEqual([2, 250]);
+    expect(cartCount(cart.map((l) => (l.id === 'b' ? { ...l, qty: 0 } : l)))).toBe(1);
   });
 
   it('switches a product in place, merging it if it was already there', () => {

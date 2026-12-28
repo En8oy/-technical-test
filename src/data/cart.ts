@@ -64,7 +64,8 @@ export function resolveCart(
   });
 }
 
-export const cartCount = (cart: CartLine[]) => cart.reduce((n, l) => n + l.qty, 0);
+/** Different products that can be ordered, not units: five of the same drive count as one. */
+export const cartCount = (cart: CartLine[]) => cart.filter((l) => l.qty > 0).length;
 export const cartSubtotal = (cart: CartLine[]) => cart.reduce((sum, l) => sum + l.price * l.qty, 0);
 
 export type Order = {

@@ -192,8 +192,8 @@ const en = {
   cart: {
     empty: 'Your cart is empty',
     emptyMessage: 'Add products from the catalog and they will be saved here.',
-    items_one: '{{count}} item',
-    items_other: '{{count}} items',
+    items_one: '{{count}} product',
+    items_other: '{{count}} products',
     remove: 'Remove {{name}}',
     removed: 'Product removed',
     undo: 'Undo',
