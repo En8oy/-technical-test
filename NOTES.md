@@ -57,7 +57,7 @@ How this app was built with AI: what was asked, what was decided, and what had t
 | Cart keeps a snapshot but shows live price and stock | Trust the saved cart | Price and stock can change between visits; the cart says what changed |
 | Recommendations only if they fit the same slot | "Similar price" | A cheaper drive that can't be installed is no help |
 | No sign-in needed | Skeleton's login wall | Reviewers and shoppers must get in directly |
-| Own brand (Voltio) | Cyberpuerta's logo | It must not look like an official site |
+| Cyberpuerta's name with our own logo and a "Demo" tag (it started as an own brand, Voltio) | Cyberpuerta's logo | It must not look like the official site |
 | Do the tracking with a marketing event detector that captures custom events, such as time spent in the app and how many people viewed a product | A tracking structure backed by our own database model | There is no database model available. The events give administrators and management the data to decide what to do with each product, for example restocking more or less depending on demand. |
 | Use a top header for navigation | A sidebar | There are few options and the challenge doesn't require more filters. If products had tags, more filters, more categories or sections, a sidebar would be the better choice. |
 | Sales funnel: product list, cart, upsell, downsell when it applies, and a thank-you page | — | Maximize sales: customers often don't know about offers or related products, and a relevant offer during the purchase is more likely to be accepted |
