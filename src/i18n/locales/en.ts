@@ -26,6 +26,8 @@ const en = {
   },
   brand: {
     tagline: 'Find the right SSD for your computer',
+    demoTag: 'Demo',
+    unofficial: "Technical test: this is not the official {{appName}} site. Don't use real passwords.",
     features: {
       fast: 'Filter by capacity, form factor and connection',
       crossPlatform: 'Only drives that fit your slot are suggested',
@@ -192,8 +194,8 @@ const en = {
   cart: {
     empty: 'Your cart is empty',
     emptyMessage: 'Add products from the catalog and they will be saved here.',
-    items_one: '{{count}} item',
-    items_other: '{{count}} items',
+    items_one: '{{count}} product',
+    items_other: '{{count}} products',
     remove: 'Remove {{name}}',
     removed: 'Product removed',
     undo: 'Undo',
@@ -372,7 +374,7 @@ const en = {
   legal: {
     lastUpdated: 'Last updated: {{date}}',
     termsIntro:
-      'These Terms and Conditions govern the use of {{appName}} (operated by {{legalName}}). By creating an account or using the app you accept these terms.',
+      'These Terms and Conditions govern the use of {{appName}} (a technical test made by a candidate, not the official site). By creating an account or using the app you accept these terms.',
     terms: [
       {
         title: 'Use of the app',
@@ -399,7 +401,7 @@ const en = {
       { title: 'Contact', body: 'For questions about these terms, write to us at {{supportEmail}}.' },
     ],
     privacyIntro:
-      '{{legalName}} is responsible for processing your personal data in accordance with applicable data protection law.',
+      'The author of this technical test, not the company {{appName}}, is responsible for processing your personal data in accordance with applicable data protection law.',
     privacy: [
       { title: 'Data we collect', body: 'Name, email, phone (optional) and app usage data.' },
       {

@@ -8,6 +8,7 @@ import { brand } from '@/config/brand';
 import { Radius, Spacing } from '@/constants/theme';
 import { isAdmin } from '@/data/auth';
 import { useAppStore } from '@/data/store';
+import { useSignOut } from '@/hooks/use-sign-out';
 import { useTheme } from '@/hooks/use-theme';
 import { initials } from '@/lib/format';
 
@@ -18,7 +19,8 @@ export function UserMenu({ compact }: { compact?: boolean }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const palette = useHeaderPalette();
-  const { user, signOut } = useAppStore();
+  const { user } = useAppStore();
+  const signOut = useSignOut();
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
   if (!user)

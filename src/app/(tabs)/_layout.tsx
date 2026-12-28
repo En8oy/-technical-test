@@ -1,9 +1,12 @@
 import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
 
 import { InstallButton } from '@/components/install';
+import { BrandTag } from '@/components/brand-tag';
 import { Logo } from '@/components/logo';
 import { tabIcon, useTabScreenOptions, WideTabBar } from '@/components/navigation';
+import { Spacing } from '@/constants/theme';
 import { useCart } from '@/hooks/use-cart';
 import { useResponsive } from '@/hooks/use-responsive';
 
@@ -21,7 +24,13 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: t('nav.catalog'),
-          headerTitle: () => <Logo size={30} withName />,
+          headerRight: () => <InstallButton iconOnly />, // no room for the text beside the brand
+          headerTitle: () => (
+            <View style={styles.brand}>
+              <Logo size={30} withName />
+              <BrandTag />
+            </View>
+          ),
           tabBarIcon: tabIcon('storefront-outline', 'storefront'),
         }}
       />
@@ -43,3 +52,7 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  brand: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+});

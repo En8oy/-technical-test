@@ -77,12 +77,16 @@ export function ProductPurchase({ product }: { product: Product }) {
             mode="outlined"
             style={styles.flex}
             contentStyle={styles.button}
-            onPress={() => router.navigate('/cart')}
-            accessibilityLabel={`${t('product.goToCart')}, ${t('product.inCart', { count: inCart })}`}>
-            {`${t('product.goToCart')} (${inCart})`}
+            onPress={() => router.navigate('/cart')}>
+            {t('product.goToCart')}
           </Button>
         ) : null}
       </View>
+      {inCart ? (
+        <Text variant="bodySmall" style={{ color: colors.textSecondary }} accessibilityLiveRegion="polite">
+          {t('product.inCart', { count: inCart })}
+        </Text>
+      ) : null}
     </View>
   );
 }
