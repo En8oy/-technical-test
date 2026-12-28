@@ -66,6 +66,9 @@ export const toDate = (d: Date | string | number): Date => {
 export const formatDate = (d: Date | string | number) =>
   toDate(d).toLocaleDateString(currentLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
 
+export const formatDateTime = (d: Date | string | number) =>
+  toDate(d).toLocaleString(currentLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
 /** Case- and accent-insensitive search match. */
 export const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 

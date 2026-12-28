@@ -62,6 +62,7 @@ function Shell() {
   const { isWide } = useResponsive();
   const { user, hydrated } = useAppStore();
   const isAuthed = !!user;
+  const admin = isAdmin(user);
   useApplyLanguage();
   useServiceWorker();
   useStoreTracking();
@@ -88,23 +89,25 @@ function Shell() {
                 // Native slide on iOS & Android (web uses <PageTransition> inside <Screen>).
                 animation: 'ios_from_right',
               }}>
-              {/* The whole store is public: signing in is optional */}
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen name="product/[id]" options={{ title: t('nav.product') }} />
-              <Stack.Screen name="thank-you" options={{ title: t('thanks.navTitle') }} />
+              {/* The whole store is public: signing in is optional. The admin has a separate area. */}
+              <Stack.Protected guard={!admin} redirectTo="admin">
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen name="product/[id]" options={{ title: t('nav.product') }} />
+                <Stack.Screen name="thank-you" options={{ title: t('thanks.navTitle') }} />
+              </Stack.Protected>
 
               {/* Only for signed-in users */}
               <Stack.Protected guard={isAuthed} redirectTo="login">
                 <Stack.Screen name="edit-profile" options={{ title: t('nav.editProfile') }} />
               </Stack.Protected>
 
-              {/* Shopper stats */}
-              <Stack.Protected guard={isAdmin(user)} redirectTo="login">
-                <Stack.Screen name="admin" options={{ title: t('admin.title') }} />
+              {/* Stats, products and events */}
+              <Stack.Protected guard={admin} redirectTo="login">
+                <Stack.Screen name="admin" options={{ headerShown: false }} />
               </Stack.Protected>
 
               {/* Only for guests */}
-              <Stack.Protected guard={!isAuthed} redirectTo={isAdmin(user) ? 'admin' : '(tabs)'}>
+              <Stack.Protected guard={!isAuthed} redirectTo={admin ? 'admin' : '(tabs)'}>
                 <Stack.Screen name="login" options={{ title: t('nav.login') }} />
                 <Stack.Screen name="register" options={{ title: t('nav.register') }} />
                 <Stack.Screen name="forgot-password" options={{ title: t('nav.forgotPassword') }} />

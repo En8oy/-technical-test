@@ -72,10 +72,11 @@ export function UserMenu({ compact }: { compact?: boolean }) {
         </Text>
       </View>
       <Divider />
-      <Menu.Item leadingIcon="account-outline" title={t('nav.profile')} onPress={() => go('/profile')} />
-      {isAdmin(user) ? (
-        <Menu.Item leadingIcon="chart-bar" title={t('admin.title')} onPress={() => go('/admin')} />
-      ) : null}
+      <Menu.Item
+        leadingIcon="account-outline"
+        title={t('nav.profile')}
+        onPress={() => go(isAdmin(user) ? '/admin/profile' : '/profile')}
+      />
       {brand.navigation.links.map((l) => (
         <Menu.Item key={l.href} leadingIcon={l.icon} title={t(l.labelKey)} onPress={() => go(l.href)} />
       ))}
