@@ -11,6 +11,14 @@ describe('inDateRange', () => {
     expect(inDateRange(time(28, 0), 'yesterday', now)).toBe(false);
   });
 
+  it('includes both ends of a custom range', () => {
+    const range = { from: '2026-12-10', to: '2026-12-12' };
+    expect(inDateRange(time(10, 0), range, now)).toBe(true);
+    expect(inDateRange(time(12, 23, 59), range, now)).toBe(true);
+    expect(inDateRange(time(13, 0), range, now)).toBe(false);
+    expect(inDateRange(time(11, 0), { from: '2026-12-10' }, now)).toBe(false);
+  });
+
   it('includes today in the last 7 and 30 days', () => {
     expect(inDateRange(time(22, 0), 'last7', now)).toBe(true);
     expect(inDateRange(time(21, 23, 59), 'last7', now)).toBe(false);

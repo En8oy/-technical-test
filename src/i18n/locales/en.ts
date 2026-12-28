@@ -216,6 +216,12 @@ const en = {
     guestTitle: 'Shop without an account',
     guestMessage: 'Your cart is saved on this device. Signing in is optional.',
   },
+  calendar: {
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    hint: 'Tap the first and the last day.',
+    apply: 'Apply',
+  },
   admin: {
     badge: 'Admin',
     nav: { stats: 'Stats', products: 'Products', events: 'Events' },
@@ -233,7 +239,14 @@ const en = {
       bestSelling: 'Best selling',
       lowStock: 'Lowest stock',
     },
-    dates: { all: 'Any date', today: 'Today', yesterday: 'Yesterday', last7: 'Last 7 days', last30: 'Last 30 days' },
+    dates: {
+      custom: 'Choose dates',
+      all: 'Any date',
+      today: 'Today',
+      yesterday: 'Yesterday',
+      last7: 'Last 7 days',
+      last30: 'Last 30 days',
+    },
     eventCount_one: '{{count}} event',
     eventCount_other: '{{count}} events',
     searchEvents: 'Filter by product',

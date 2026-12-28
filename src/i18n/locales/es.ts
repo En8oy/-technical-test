@@ -213,6 +213,12 @@ const es: Translation = {
     guestTitle: 'Compra sin crear cuenta',
     guestMessage: 'Tu carrito se guarda en este dispositivo. Iniciar sesión es opcional.',
   },
+  calendar: {
+    previousMonth: 'Mes anterior',
+    nextMonth: 'Mes siguiente',
+    hint: 'Toca el primer día y el último.',
+    apply: 'Aplicar',
+  },
   admin: {
     badge: 'Admin',
     nav: { stats: 'Estadísticas', products: 'Productos', events: 'Eventos' },
@@ -231,6 +237,7 @@ const es: Translation = {
       lowStock: 'Menor stock',
     },
     dates: {
+      custom: 'Elegir fechas',
       all: 'Cualquier fecha',
       today: 'Hoy',
       yesterday: 'Ayer',

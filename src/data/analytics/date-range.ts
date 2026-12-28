@@ -3,11 +3,13 @@ import { toISODate } from '@/lib/format';
 
 import type { StoredEvent } from './events';
 
-export const DATE_RANGES = ['all', 'today', 'yesterday', 'last7', 'last30'] as const;
-export type DateRange = (typeof DATE_RANGES)[number];
+export const DATE_PRESETS = ['all', 'today', 'yesterday', 'last7', 'last30'] as const;
+type DatePreset = (typeof DATE_PRESETS)[number];
+/** A quick range, or inclusive 'YYYY-MM-DD' days (one day when there is no `to`) */
+export type DateRange = DatePreset | { from: string; to?: string };
 
 /** Days before today where each range starts, and where it ends (not included) */
-const DAYS: Record<Exclude<DateRange, 'all'>, { from: number; until: number }> = {
+const DAYS: Record<Exclude<DatePreset, 'all'>, { from: number; until: number }> = {
   today: { from: 0, until: -1 },
   yesterday: { from: 1, until: 0 },
   last7: { from: 6, until: -1 },
@@ -22,6 +24,10 @@ function startOfDay(now: number, daysAgo: number) {
 
 export function inDateRange(at: number, range: DateRange, now: number): boolean {
   if (range === 'all') return true;
+  if (typeof range === 'object') {
+    const day = toISODate(new Date(at));
+    return day >= range.from && day <= (range.to ?? range.from);
+  }
   const { from, until } = DAYS[range];
   return at >= startOfDay(now, from) && at < startOfDay(now, until);
 }

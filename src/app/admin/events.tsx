@@ -1,19 +1,18 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, SectionList, StyleSheet, View } from 'react-native';
-import { Chip, Searchbar, SegmentedButtons, Text } from 'react-native-paper';
+import { SectionList, StyleSheet, View } from 'react-native';
+import { Searchbar, SegmentedButtons, Text } from 'react-native-paper';
 
-import { EventRow } from '@/components/analytics';
+import { DateFilter, EventRow } from '@/components/analytics';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import {
-  DATE_RANGES,
   groupByDay,
   inDateRange,
-  type DateRange,
   EVENT_GROUPS,
   eventGroup,
   eventProducts,
+  type DateRange,
   type EventGroup,
 } from '@/data/analytics';
 import { searchable } from '@/data/product';
@@ -65,17 +64,7 @@ export default function AdminEventsScreen() {
       ListHeaderComponent={
         <View style={styles.header}>
           <Searchbar value={search} onChangeText={setSearch} placeholder={t('admin.searchEvents')} />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dates}>
-            {DATE_RANGES.map((value) => (
-              <Chip
-                key={value}
-                mode={range === value ? 'flat' : 'outlined'}
-                selected={range === value}
-                onPress={() => setRange(value)}>
-                {t(`admin.dates.${value}`)}
-              </Chip>
-            ))}
-          </ScrollView>
+          <DateFilter value={range} onChange={setRange} />
           <SegmentedButtons
             value={group}
             onValueChange={(value) => setGroup(value as typeof group)}
@@ -103,6 +92,5 @@ export default function AdminEventsScreen() {
 const styles = StyleSheet.create({
   content: { width: '100%', maxWidth: ContentWidth.medium, alignSelf: 'center', gap: Spacing.sm, flexGrow: 1 },
   day: { fontWeight: '700', paddingVertical: Spacing.sm },
-  dates: { gap: Spacing.sm, paddingVertical: 2 },
   header: { gap: Spacing.md, paddingBottom: Spacing.xs },
 });

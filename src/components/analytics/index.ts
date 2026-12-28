@@ -8,3 +8,4 @@ export * from './use-product-summary';
 export * from './event-row';
 export * from './offer-stats';
 export * from './abandoned-carts';
+export * from './date-filter';
