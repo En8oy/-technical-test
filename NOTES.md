@@ -35,7 +35,8 @@ How this app was built with AI: what was asked, what was decided, and what had t
 - **Problem:** help someone find the right SSD on a phone and buy it without surprises.
 - **Must have:** catalog, search, filters, sorting, detail, persistent cart that respects the stock, clear loading / empty / error states.
 - **Added:** upsell and downsell, thank-you page, shareable product links (the optional extra).
-- **Left out:** payment, addresses and real accounts. The order is a demo and says so before and after placing it.
+- **Also added:** card payment with Stripe in test mode. No real money moves, and the demo order still works without it.
+- **Left out:** real charges, addresses, shipment tracking and real accounts. The store says that it is a demo before and after ordering.
 
 ### What the data said before designing
 
@@ -63,6 +64,7 @@ How this app was built with AI: what was asked, what was decided, and what had t
 | Quick filters on the product list | — | The API offers practically only SSDs, so customers need a fast way to narrow down what they want |
 | Add to the cart and set the quantity directly on each product card, without leaving the list | — | UX: customers can keep browsing and see more products |
 | Product page: choose the quantity, add, then "Go to cart" | Adding jumps straight to the cart | Shoppers stay next to the upgrade and the cheaper option. What is already in the cart counts against the stock, and the page says when the maximum is reached |
+| Pay on Stripe's own page, through one server function | A card form inside the app, or a second payment gateway | Card data never touches this app. The function takes prices and stock from the catalog, not from the browser, and only accepts Stripe test keys. One gateway is enough to show the flow |
 | Offer the store as an installable PWA (support already came with the skeleton) | — | Reviewers can open the URL, install it and see how it would look and work as an app |
 | "Install app" button in the header, with steps for iPhone, Android and computer | A landing page to install the app and show seasonal offers (Buen Fin, Christmas, end of year, January) | This is an app, and customers should get to the products faster. Seasonal marketing fits better as a small banner |
 
@@ -81,18 +83,21 @@ How this app was built with AI: what was asked, what was decided, and what had t
 | Template cleanup | It removed the admin role together with the sample screens, and the metrics needed it | Admin sign-in restored: it opens the stats directly |
 | Analytics settings | A mistyped PostHog key would have stopped the whole store from opening | An invalid key only turns PostHog off |
 | Install steps | The step numbers were white on white: the color meant for text on blue buttons. Tests passed; a screenshot showed it | Uses the brand color |
+| Stripe request | It used `payment_method_types`, which Stripe removed in September 2026. The tests with a simulated Stripe passed; the first request to Stripe failed | Uses the new parameter, and the API version is pinned |
 | Filter panel | Dozens of options with 0 results | Hidden unless selected |
 
 ### Verification
 
-- 90 automated tests: search, stock limits, cart changes, recommendations, partial API failures and out-of-order responses.
+- 117 automated tests: search, stock limits, cart changes, recommendations, payments, partial API failures and out-of-order responses.
 - Whole purchase flow in emulated phone size, plus tablet and desktop, light and dark. Not tested on a physical phone or as a native build.
 - Scrolling through the catalog (desktop computer, development build): 16.6 ms median frame, 24.5 ms at the 95th percentile, at most 51 cards mounted.
+- A complete payment on Stripe's test page with card 4242 4242 4242 4242: the order was confirmed with Stripe and the cart was emptied.
 - The API's `slow`, `empty` and `error` modes, including recovery with "Retry". They can be opened with `/?simulate=error`.
 
 ### Known limitations and next steps
 
-- Stock is checked when the catalog loads, not at the moment of ordering: that needs a backend.
+- Paying checks the stock again on the server, but nothing reserves it: that needs a database. Demo orders only use the stock from when the catalog loaded.
+- An order is created when the shopper returns from Stripe. If they close the tab first, the payment exists in Stripe but not in the app: a real store needs Stripe's webhooks.
 - The catalog is not stored for offline use; only the cart is.
 - With thousands of products, search and filters should move to the API.
 - Larger product photos use a URL pattern the API doesn't document. If one fails, the app uses the photo the API gives.

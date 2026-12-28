@@ -27,6 +27,18 @@ Every environment variable has a working default (see `.env.example`).
 
 Product links can be shared: `/product/<id>` opens directly, and unknown products get their own screen.
 
+### Try a test payment
+
+In the cart, "Pagar con Stripe (prueba)" opens Stripe's page in test mode. No real money is charged.
+
+| Field | Value |
+|---|---|
+| Card | `4242 4242 4242 4242` |
+| Expiry date | Any future date, such as `12/34` |
+| CVC, name and email | Any |
+
+`api/checkout.ts` checks prices and stock, creates the payment and confirms it with Stripe. It needs `STRIPE_SECRET_KEY` (a test key) on the server; without it, the button is hidden and demo orders still work. `npm run web` doesn't run this function, so the button only shows on the deployed site.
+
 ### See the loading, empty and error states
 
 The API's test modes work from the URL: `/?simulate=slow`, `/?simulate=empty` and `/?simulate=error`. "Retry" returns to the real catalog.
