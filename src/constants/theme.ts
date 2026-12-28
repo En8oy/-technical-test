@@ -70,6 +70,10 @@ export const Motion = {
   fast: 150,
   normal: 250,
   slow: 400,
+  /** decorative loops, like the lights on the sign-in screen */
+  ambient: 7000,
+  /** time to read each rotating message */
+  message: 3500,
   /** delay between list items entering */
   stagger: 40,
   /** items after this index enter without extra delay */

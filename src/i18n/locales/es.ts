@@ -62,6 +62,7 @@ const es: Translation = {
       forgot: '¿Olvidaste tu contraseña?',
       noAccount: '¿No tienes cuenta?',
       signUp: 'Regístrate',
+      orTryDemo: 'o prueba la demo',
       useDemo: 'Usar la cuenta demo',
       useDemoAdmin: 'Entrar como admin (ver métricas)',
       legalLinks: 'Términos y condiciones · Privacidad',

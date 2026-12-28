@@ -6,8 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { Button, HelperText, Text } from 'react-native-paper';
 
-import { AuthHeader } from '@/components/auth-header';
-import { AuthShell } from '@/components/auth-shell';
+import { AuthHeader, AuthShell } from '@/components/auth';
 import { FormCheckbox, FormTextInput } from '@/components/form';
 import { useToast } from '@/components/toast';
 import { Spacing } from '@/constants/theme';
@@ -45,7 +44,7 @@ export default function RegisterScreen() {
 
   return (
     <AuthShell>
-      <AuthHeader icon="account-plus-outline" title={t('auth.register.title')} subtitle={t('auth.register.subtitle')} />
+      <AuthHeader title={t('auth.register.title')} subtitle={t('auth.register.subtitle')} />
       <View style={styles.form}>
         <FormTextInput
           control={control}

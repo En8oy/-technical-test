@@ -6,8 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { Button } from 'react-native-paper';
 
-import { AuthHeader } from '@/components/auth-header';
-import { AuthShell } from '@/components/auth-shell';
+import { AuthHeader, AuthShell } from '@/components/auth';
 import { FormTextInput } from '@/components/form';
 import { Spacing } from '@/constants/theme';
 import { requestPasswordReset } from '@/data/auth';
@@ -30,11 +29,7 @@ export default function ForgotPasswordScreen() {
   if (sentTo) {
     return (
       <AuthShell>
-        <AuthHeader
-          icon="email-check-outline"
-          title={t('auth.forgot.sentTitle')}
-          subtitle={t('auth.forgot.sentBody', { email: sentTo })}
-        />
+        <AuthHeader title={t('auth.forgot.sentTitle')} subtitle={t('auth.forgot.sentBody', { email: sentTo })} />
         <Button mode="contained" onPress={() => router.replace('/login')} contentStyle={styles.cta}>
           {t('auth.forgot.backToLogin')}
         </Button>
@@ -45,7 +40,7 @@ export default function ForgotPasswordScreen() {
 
   return (
     <AuthShell>
-      <AuthHeader icon="lock-reset" title={t('auth.forgot.title')} subtitle={t('auth.forgot.subtitle')} />
+      <AuthHeader title={t('auth.forgot.title')} subtitle={t('auth.forgot.subtitle')} />
       <View style={styles.form}>
         <FormTextInput
           control={control}

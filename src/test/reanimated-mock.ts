@@ -42,6 +42,7 @@ export = {
   withTiming: <T>(value: T) => value,
   withSpring: <T>(value: T) => value,
   withDelay: <T>(_: number, value: T) => value,
+  withRepeat: <T>(value: T) => value,
   withSequence: <T>(...values: T[]) => values[values.length - 1],
   interpolateColor: () => 'transparent',
   Easing: { linear: () => 0, ease: () => 0, out: () => () => 0, in: () => () => 0, inOut: () => () => 0 },

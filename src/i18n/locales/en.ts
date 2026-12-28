@@ -65,6 +65,7 @@ const en = {
       forgot: 'Forgot your password?',
       noAccount: "Don't have an account?",
       signUp: 'Sign up',
+      orTryDemo: 'or try the demo',
       useDemo: 'Use the demo account',
       useDemoAdmin: 'Sign in as admin (see stats)',
       legalLinks: 'Terms and conditions · Privacy',

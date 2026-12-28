@@ -4,22 +4,22 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { Button, HelperText, Text } from 'react-native-paper';
+import { Button, Divider, HelperText, Text } from 'react-native-paper';
 
-import { AuthHeader } from '@/components/auth-header';
-import { AuthShell } from '@/components/auth-shell';
+import { AuthHeader, AuthShell } from '@/components/auth';
 import { FormTextInput } from '@/components/form';
+import { FadeInView } from '@/components/motion';
 import { brand } from '@/config/brand';
 import { Spacing } from '@/constants/theme';
 import { useAppStore } from '@/data/store';
-import { useResponsive } from '@/hooks/use-responsive';
+import { useTheme } from '@/hooks/use-theme';
 import { errorMessage } from '@/lib/errors';
 import { loginSchema, type LoginForm } from '@/lib/schemas';
 
 export default function LoginScreen() {
   const { t } = useTranslation();
   const { signIn } = useAppStore();
-  const { isWide } = useResponsive();
+  const { colors } = useTheme();
   const [serverError, setServerError] = useState<unknown>();
   const {
     control,
@@ -45,13 +45,9 @@ export default function LoginScreen() {
 
   return (
     <AuthShell>
-      {isWide ? (
-        <AuthHeader icon="login" title={t('auth.login.title')} subtitle={t('auth.login.subtitle')} />
-      ) : (
-        <AuthHeader title={brand.name} subtitle={t('brand.tagline')} />
-      )}
+      <AuthHeader title={t('auth.login.title')} subtitle={t('auth.login.subtitle')} />
 
-      <View style={styles.form}>
+      <FadeInView index={2} style={styles.form}>
         <FormTextInput
           control={control}
           name="email"
@@ -92,8 +88,19 @@ export default function LoginScreen() {
           contentStyle={styles.cta}>
           {t('auth.login.submit')}
         </Button>
+      </FadeInView>
+
+      <FadeInView index={4} style={styles.form}>
+        <View style={styles.divider}>
+          <Divider style={styles.line} />
+          <Text variant="bodySmall" style={{ color: colors.textSecondary }}>
+            {t('auth.login.orTryDemo')}
+          </Text>
+          <Divider style={styles.line} />
+        </View>
         <Button
           mode="outlined"
+          icon="account-outline"
           onPress={() => signInAs(brand.demoUser)}
           disabled={isSubmitting}
           contentStyle={styles.cta}>
@@ -107,7 +114,7 @@ export default function LoginScreen() {
           contentStyle={styles.cta}>
           {t('auth.login.useDemoAdmin')}
         </Button>
-      </View>
+      </FadeInView>
 
       <View style={styles.footer}>
         <Text variant="bodyMedium">{t('auth.login.noAccount')}</Text>
@@ -116,7 +123,7 @@ export default function LoginScreen() {
         </Link>
       </View>
       <Link href="/terms" asChild>
-        <Button compact textColor="gray" labelStyle={styles.small}>
+        <Button compact textColor={colors.textSecondary} labelStyle={styles.small}>
           {t('auth.login.legalLinks')}
         </Button>
       </Link>
@@ -130,5 +137,7 @@ const styles = StyleSheet.create({
   cta: { paddingVertical: Spacing.xs },
   center: { textAlign: 'center' },
   footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
+  divider: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.xs },
+  line: { flex: 1 },
   small: { fontSize: 12 },
 });
