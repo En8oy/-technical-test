@@ -49,6 +49,7 @@ export default function AdminProductsScreen() {
       ) : (
         <ProductGrid
           key={JSON.stringify([deferredQuery, order])} // a new search starts from the top
+          dense
           products={rows.map((row) => row.product)}
           renderProduct={(product) => <AdminProductCard product={product} stats={statsById.get(product.id)!} />}
           header={
