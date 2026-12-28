@@ -9,6 +9,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useCart } from '@/hooks/use-cart';
 import { useResponsive } from '@/hooks/use-responsive';
 import { useTheme } from '@/hooks/use-theme';
+import { celebrate } from '@/lib/celebrate';
 import { formatMoney } from '@/lib/format';
 
 /** CART: saved on the device and checked against live price and stock every time it opens. */
@@ -47,6 +48,7 @@ export default function CartScreen() {
         onPress={() => {
           placeOrder(lines.filter((l) => l.qty > 0));
           router.push('/thank-you');
+          celebrate();
         }}>
         {t('cart.checkout')}
       </Button>
