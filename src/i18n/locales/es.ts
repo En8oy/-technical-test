@@ -188,8 +188,8 @@ const es: Translation = {
   cart: {
     empty: 'Tu carrito está vacío',
     emptyMessage: 'Agrega productos del catálogo y se guardarán aquí.',
-    items_one: '{{count}} artículo',
-    items_other: '{{count}} artículos',
+    items_one: '{{count}} producto',
+    items_other: '{{count}} productos',
     remove: 'Quitar {{name}}',
     removed: 'Producto quitado',
     undo: 'Deshacer',
