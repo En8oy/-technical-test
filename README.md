@@ -1,4 +1,6 @@
-# Voltio
+# Cyberpuerta (technical test)
+
+> Demo made for a hiring process. It is not the official Cyberpuerta site.
 
 Mobile-first SSD store built with Expo and React Native. Runs on iOS, Android and web.
 

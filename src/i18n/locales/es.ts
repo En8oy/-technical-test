@@ -23,6 +23,8 @@ const es: Translation = {
   },
   brand: {
     tagline: 'Encuentra el SSD ideal para tu equipo',
+    demoTag: 'Demo',
+    unofficial: 'Prueba técnica: este no es el sitio oficial de {{appName}}. No uses contraseñas reales.',
     features: {
       fast: 'Filtra por capacidad, formato y conexión',
       crossPlatform: 'Solo te sugerimos lo que cabe en tu equipo',
@@ -388,7 +390,7 @@ const es: Translation = {
   legal: {
     lastUpdated: 'Última actualización: {{date}}',
     termsIntro:
-      'Estos Términos y Condiciones regulan el uso de {{appName}} (operada por {{legalName}}). Al crear una cuenta o usar la aplicación aceptas estos términos.',
+      'Estos Términos y Condiciones regulan el uso de {{appName}} (prueba técnica hecha por un candidato, no es el sitio oficial). Al crear una cuenta o usar la aplicación aceptas estos términos.',
     terms: [
       {
         title: 'Uso de la aplicación',
@@ -418,7 +420,7 @@ const es: Translation = {
       { title: 'Contacto', body: 'Para dudas sobre estos términos escríbenos a {{supportEmail}}.' },
     ],
     privacyIntro:
-      '{{legalName}} es responsable del tratamiento de tus datos personales conforme a la legislación de protección de datos aplicable.',
+      'El autor de esta prueba técnica, y no la empresa {{appName}}, es responsable del tratamiento de tus datos personales conforme a la legislación de protección de datos aplicable.',
     privacy: [
       {
         title: 'Datos que recabamos',
