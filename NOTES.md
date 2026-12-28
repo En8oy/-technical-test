@@ -51,6 +51,7 @@ How this app was built with AI: what was asked, what was decided, and what had t
 | Recommendations only if they fit the same slot | "Similar price" | A cheaper drive that can't be installed is no help |
 | No sign-in needed | Skeleton's login wall | Reviewers and shoppers must get in directly |
 | Own brand (Voltio) | Cyberpuerta's logo | It must not look like an official site |
+| 11:21 | Do the tracking with a marketing event detector that captures custom events, such as time spent in the app and how many people viewed a product | A tracking structure backed by our own database model | There is no database model available. The events give administrators and management the data to decide what to do with each product, for example restocking more or less depending on demand. |
 
 ### Corrections to AI output
 
