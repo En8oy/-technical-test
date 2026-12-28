@@ -167,5 +167,5 @@ Reusable base to quickly build an app that runs on iOS, Android and web, and shi
 - **Dependencies & supply chain:** `npm run security` (`scripts/security-check.mjs`): npm audit (high+ in production deps, critical anywhere), registry signatures, lockfile sources (registry.npmjs.org + integrity only), an allowlist of packages with install scripts, and OSV `MAL-*` known-malware advisories (CI downloads `osv-scanner`). `.github/workflows/security.yml` runs it on push/PR and daily. A new dependency with an install script fails until someone reads what it runs and adds it to `INSTALL_SCRIPT_ALLOWLIST`. Nothing detects a true 0-day: prefer few, well-known dependencies.
 - Formatting: Prettier with the repo's `.prettierrc.json` (single quotes, 120 columns): `npm run format` / `format:check`. CI (`.github/workflows/ci.yml`) runs format check, `npm run check` and `build:web` on every push/PR.
 - Small commits with clear English messages.
-- Log every relevant decision and every correction made to AI output in `../NOTES.md`.
+- Log every relevant decision and every correction made to AI output in `NOTES.md`.
 - Deploy: `npm run deploy` (export + vercel --prod). It's an SPA (`web.output: "single"` + rewrites in `vercel.json`).
