@@ -1,7 +1,7 @@
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { IconButton, Text } from 'react-native-paper';
+import { IconButton } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandTag } from '@/components/brand-tag';
@@ -71,12 +71,7 @@ export function TopBar({ tabs, activeIndex, compact }: TopBarProps) {
       <View
         style={[styles.inner, { height: brand.header.height, maxWidth: ContentWidth.wide, paddingHorizontal: gutter }]}>
         <View style={styles.brand}>
-          <Logo size={34} inverted={brand.header.variant === 'primary'} />
-          {compact ? null : (
-            <Text variant="titleMedium" numberOfLines={1} style={[styles.brandName, { color: palette.fg }]}>
-              {brand.name}
-            </Text>
-          )}
+          <Logo size={30} withName={!compact} inverted={brand.header.variant === 'primary'} />
           <BrandTag color={palette.activeFg} />
         </View>
         <View style={styles.tabs}>
@@ -101,7 +96,6 @@ export function TopBar({ tabs, activeIndex, compact }: TopBarProps) {
 const styles = StyleSheet.create({
   inner: { width: '100%', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: Spacing.lg },
   brand: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  brandName: { fontWeight: '800' },
   tabs: { flex: 1, alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'center' },
   actions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
 });

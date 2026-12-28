@@ -27,7 +27,7 @@ export default function TabsLayout() {
           headerRight: () => <InstallButton iconOnly />, // no room for the text beside the brand
           headerTitle: () => (
             <View style={styles.brand}>
-              <Logo size={30} withName />
+              <Logo size={28} withName />
               <BrandTag />
             </View>
           ),

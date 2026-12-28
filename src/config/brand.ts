@@ -13,7 +13,7 @@
  *   1. name / shortName / slug / scheme / description
  *   2. colors.primary (and optionally secondary): light/dark palettes are derived from them
  *   3. Replace the images in /assets/brand (icon.png 1024², splash-icon.png, favicon.png).
- *      For a logo, add assets/brand/logo.png and set logo.image = require('../../assets/brand/logo.png')
+ *      The logo images are in src/config/logo.ts
  *   4. defaultLanguage / currency / company / legal
  *   5. Copy in src/i18n/locales/*.ts (brand.tagline, brand.features, brand.jurisdiction)
  * ============================================================================
@@ -30,10 +30,8 @@ export const brand = {
   version: '1.0.0',
 
   // ── Logo ──────────────────────────────────────────────────────────────────
-  // `image`: require('../../assets/brand/logo.png') → shown in headers / auth.
-  // Leave null to use `icon` (any MaterialCommunityIcons name) inside a colored circle.
+  // The images are in src/config/logo.ts. `icon`: MaterialCommunityIcons name for the app and PWA icons.
   logo: {
-    image: null as number | null,
     icon: 'lightning-bolt',
   },
 

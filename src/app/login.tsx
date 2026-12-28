@@ -8,6 +8,7 @@ import { Button, Divider, HelperText, Text } from 'react-native-paper';
 
 import { AuthHeader, AuthShell } from '@/components/auth';
 import { FormTextInput } from '@/components/form';
+import { InstallButton } from '@/components/install';
 import { FadeInView } from '@/components/motion';
 import { brand } from '@/config/brand';
 import { Spacing } from '@/constants/theme';
@@ -114,6 +115,7 @@ export default function LoginScreen() {
           contentStyle={styles.cta}>
           {t('auth.login.useDemoAdmin')}
         </Button>
+        <InstallButton mode="outlined" contentStyle={styles.cta} />
       </FadeInView>
 
       <View style={styles.footer}>

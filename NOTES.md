@@ -58,7 +58,7 @@ How this app was built with AI: what was asked, what was decided, and what had t
 | Cart keeps a snapshot but shows live price and stock | Trust the saved cart | Price and stock can change between visits; the cart says what changed |
 | Recommendations only if they fit the same slot | "Similar price" | A cheaper drive that can't be installed is no help |
 | No sign-in needed | Skeleton's login wall | Reviewers and shoppers must get in directly |
-| Cyberpuerta's name with our own logo and a "Demo" tag (it started as an own brand, Voltio) | Cyberpuerta's logo | It must not look like the official site |
+| Cyberpuerta's name and logo, with a "Demo" tag and a "not the official site" notice (it started as an own brand, Voltio) | Keep an own brand | The user chose the brand of the company the test is for. The tag and the notice keep it from passing as the official site. The app icon is still our own |
 | Do the tracking with a marketing event detector that captures custom events, such as time spent on each product and how many people viewed a product | A tracking structure backed by our own database model | There is no database model available. The events give administrators and management the data to decide what to do with each product, for example restocking more or less depending on demand. |
 | Use a top header for navigation | A sidebar | There are few options and the challenge doesn't require more filters. If products had tags, more filters, more categories or sections, a sidebar would be the better choice. |
 | Sales funnel: product list, cart, upsell, downsell when it applies, and a thank-you page | — | Maximize sales: customers often don't know about offers or related products, and a relevant offer during the purchase is more likely to be accepted |
@@ -133,7 +133,7 @@ How this app was built with AI: what was asked, what was decided, and what had t
 - **Order feedback:** confetti (`canvas-confetti`) and a chime (`expo-audio`) when the order is placed, so the shopper knows it worked. It also works as a thank-you from the company: a small emotional reward that makes buying feel good. They run when the order is placed or when Stripe confirms the payment, so reloading doesn't repeat them. After Stripe, the browser may mute the chime. No confetti with "reduce motion", and native apps only get the sound. The chime was generated with ffmpeg, so it needs no license.
 - **Cart count:** the header and the cart counted units, so five of the same drive looked like five products. They now count different products. The units show in the quantity of each line, and on the product page as a text instead of a number in "Go to cart".
 - **Signing out goes to the catalog:** it used to leave the customer on the account page. The three sign-out buttons share `useSignOut`.
-- **Renamed from Voltio to Cyberpuerta:** the user asked for the name of the company the test is for. This replaces the "own brand" decision above. To keep it from looking official, it doesn't use their logo, the header says "Demo", and the sign-in screens, the legal texts and the link preview say it is a technical test.
+- **Renamed from Voltio to Cyberpuerta:** the user asked for the name of the company the test is for. This replaces the "own brand" decision above. To keep it from looking official, the header says "Demo", and the sign-in screens, the legal texts and the link preview say it is a technical test.
 
 ## State, storage and validation
 

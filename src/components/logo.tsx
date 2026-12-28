@@ -1,50 +1,29 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
-import { Avatar, Text } from 'react-native-paper';
 
 import { brand } from '@/config/brand';
-import { Spacing } from '@/constants/theme';
+import { logo } from '@/config/logo';
 import { useTheme } from '@/hooks/use-theme';
 
 type Props = {
+  /** Height; the width follows the image */
   size?: number;
-  /** show brand.name next to the mark */
+  /** Full logo, with the name. Without it, only the symbol */
   withName?: boolean;
-  /** inverted = for colored backgrounds (accent circle, brand icon) */
+  /** For dark or colored backgrounds */
   inverted?: boolean;
 };
 
-/** Brand mark: logo image from brand.ts if set, otherwise the brand icon in a circle. */
+/** Brand logo. White on dark backgrounds, where its blue can't be read. */
 export function Logo({ size = 64, withName, inverted }: Props) {
-  const { colors } = useTheme();
-  const mark = brand.logo.image ? (
-    <Image
-      source={brand.logo.image}
-      style={{ width: size, height: size }}
-      contentFit="contain"
-      accessibilityLabel={brand.name}
-    />
-  ) : (
-    <Avatar.Icon
-      icon={brand.logo.icon}
-      size={size}
-      color={inverted ? colors.brand : colors.accent}
-      style={{ backgroundColor: inverted ? colors.accent : colors.brand }}
-      accessibilityLabel={brand.name}
-    />
-  );
-  if (!withName) return mark;
+  const { isDark } = useTheme();
+  const { source, ratio } = withName ? logo.full : logo.mark;
   return (
-    <View style={styles.row}>
-      {mark}
-      <Text variant="titleLarge" style={[styles.name, inverted && { color: colors.primaryText }]}>
-        {brand.name}
-      </Text>
-    </View>
+    <Image
+      source={source}
+      style={{ height: size, width: size * ratio }}
+      contentFit="contain"
+      tintColor={inverted || isDark ? '#FFFFFF' : undefined}
+      accessibilityLabel={brand.name}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  name: { fontWeight: '800' },
-});

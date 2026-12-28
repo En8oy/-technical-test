@@ -26,12 +26,7 @@ export function BrandPanel({ compact }: { compact?: boolean }) {
     <View style={[compact ? styles.card : styles.panel, { backgroundColor: background }]}>
       <GlowBackground compact={compact} />
       <View style={[styles.content, compact && styles.contentCompact]}>
-        <View style={styles.brand}>
-          <Logo size={compact ? 32 : 48} inverted />
-          <Text variant={compact ? 'titleMedium' : 'headlineSmall'} style={[styles.bold, { color: text }]}>
-            {brand.name}
-          </Text>
-        </View>
+        <Logo size={compact ? 32 : 48} withName inverted />
         {/* The key restarts the entrance with each message */}
         <FadeInView key={feature.key} duration={Motion.slow} style={compact ? styles.messageCompact : styles.message}>
           {compact ? null : <Icon source={feature.icon} size={36} color={colors.accent} />}
@@ -72,7 +67,6 @@ const styles = StyleSheet.create({
   card: { borderRadius: Radius.xl, overflow: 'hidden', padding: Spacing.lg },
   content: { width: '100%', maxWidth: 480, alignSelf: 'center', gap: Spacing.xxl },
   contentCompact: { gap: Spacing.md },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   bold: { fontWeight: '800' },
   // Fixed heights: messages with one line more or less don't move the rest
   message: { gap: Spacing.lg, minHeight: 184 },
