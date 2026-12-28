@@ -34,6 +34,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     'expo-router',
+    // Only plays the order sound: no microphone or background audio
+    ['expo-audio', { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false }],
     [
       'expo-splash-screen',
       { backgroundColor: brand.colors.primary, image: './assets/brand/splash-icon.png', imageWidth: 76 },
