@@ -40,8 +40,8 @@ export const brand = {
   // Only `primary` is required. Light + dark palettes, soft tints and text-on-primary
   // contrast are computed in src/constants/theme.ts. Use `overrides` to force any token.
   colors: {
-    primary: '#0B57D0',
-    secondary: '#F59E0B',
+    primary: '#0231CC',
+    secondary: '#BAFC00', // accent: only as a background or on the brand blue, it can't be read on white
     success: '#16A34A',
     warning: '#B45309',
     danger: '#DC2626',

@@ -10,13 +10,16 @@ import { brand } from '@/config/brand';
 import { lighten, mix, onColor } from '@/lib/color';
 
 const { primary, secondary, success, warning, danger, overrides } = brand.colors;
-const primaryDark = lighten(primary, 0.25); // brighter primary reads better on dark backgrounds
+const primaryDark = lighten(primary, 0.4); // brighter primary reads better on dark backgrounds
 
 const light = {
   primary,
   primaryText: onColor(primary),
   primarySoft: mix(primary, '#FFFFFF', 0.88),
+  /** The exact brand blue in both modes, for the logo */
+  brand: primary,
   accent: secondary,
+  accentText: onColor(secondary),
   text: '#11181C',
   textSecondary: '#60646C',
   textMuted: '#9BA1A6',
@@ -34,7 +37,9 @@ const dark: typeof light = {
   primary: primaryDark,
   primaryText: onColor(primaryDark),
   primarySoft: mix(primary, '#000000', 0.7),
-  accent: lighten(secondary, 0.25),
+  brand: primary,
+  accent: secondary,
+  accentText: onColor(secondary),
   text: '#ECEDEE',
   textSecondary: '#B0B4BA',
   textMuted: '#6E757C',

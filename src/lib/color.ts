@@ -35,8 +35,14 @@ export function luminance(hex: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/** WCAG contrast ratio between two colors, from 1 to 21. */
+export function contrast(a: string, b: string) {
+  const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+  return (high + 0.05) / (low + 0.05);
+}
+
 /** Best readable text color (black/white) on top of `bg`. */
-export const onColor = (bg: string) => (luminance(bg) > 0.4 ? '#111111' : '#FFFFFF');
+export const onColor = (bg: string) => (contrast(bg, '#111111') > contrast(bg, '#FFFFFF') ? '#111111' : '#FFFFFF');
 
 /** Add alpha to a hex color: withAlpha('#4F46E5', 0.12) */
 export const withAlpha = (hex: string, alpha: number) =>

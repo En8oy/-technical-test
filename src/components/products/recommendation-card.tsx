@@ -66,7 +66,14 @@ export function RecommendationCard({ kind, placement, product, comparedTo, units
         accessibilityLabel={`${t(`recommendations.${kind}`)}: ${product.name}. ${reason}`}>
         <ProductImage picture={product.picture} width={104} />
         <View style={styles.info}>
-          <Text variant="labelMedium" style={{ color: colors.primary }}>
+          <Text
+            variant="labelMedium"
+            style={[
+              styles.tag,
+              kind === 'alternative'
+                ? { backgroundColor: colors.primarySoft }
+                : { backgroundColor: colors.accent, color: colors.accentText },
+            ]}>
             {t(`recommendations.${kind}`)}
           </Text>
           <Text variant="titleSmall" style={styles.bold}>
@@ -89,5 +96,12 @@ const styles = StyleSheet.create({
   card: { borderRadius: Radius.lg, padding: Spacing.md, gap: Spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   info: { flex: 1, gap: 2 },
+  tag: {
+    alignSelf: 'flex-start',
+    borderRadius: Radius.sm,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 2,
+    fontWeight: '700',
+  },
   bold: { fontWeight: '700' },
 });

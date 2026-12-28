@@ -19,6 +19,7 @@ function build(base: MD3Theme, c: ThemeColors): MD3Theme {
       primaryContainer: c.primarySoft,
       onPrimaryContainer: c.text,
       secondary: c.accent,
+      onSecondary: c.accentText,
       secondaryContainer: c.primarySoft,
       onSecondaryContainer: c.text,
       background: c.background,

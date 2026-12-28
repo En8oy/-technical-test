@@ -10,7 +10,7 @@ type Props = {
   size?: number;
   /** show brand.name next to the mark */
   withName?: boolean;
-  /** inverted = for colored backgrounds (white circle, primary icon) */
+  /** inverted = for colored backgrounds (accent circle, brand icon) */
   inverted?: boolean;
 };
 
@@ -28,8 +28,8 @@ export function Logo({ size = 64, withName, inverted }: Props) {
     <Avatar.Icon
       icon={brand.logo.icon}
       size={size}
-      color={inverted ? colors.primary : colors.primaryText}
-      style={{ backgroundColor: inverted ? colors.primaryText : colors.primary }}
+      color={inverted ? colors.brand : colors.accent}
+      style={{ backgroundColor: inverted ? colors.accent : colors.brand }}
       accessibilityLabel={brand.name}
     />
   );
