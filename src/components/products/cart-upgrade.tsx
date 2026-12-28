@@ -2,12 +2,13 @@ import { useTranslation } from 'react-i18next';
 import { Button } from 'react-native-paper';
 
 import { useToast } from '@/components/toast';
+import { track } from '@/data/analytics';
 import { toCartItem } from '@/data/cart';
 import { findUpgrade } from '@/data/recommendations';
 import { useCart } from '@/hooks/use-cart';
 import { useCatalog } from '@/hooks/use-catalog';
 
-import { RecommendationCard } from './recommendation-card';
+import { RecommendationCard, toOffer } from './recommendation-card';
 
 /** One upsell at most in the cart: the first line that has a bigger compatible drive. */
 export function CartUpgrade() {
@@ -24,6 +25,7 @@ export function CartUpgrade() {
     return (
       <RecommendationCard
         kind="upgrade"
+        placement="cart"
         product={upgrade}
         comparedTo={product}
         units={line.qty}
@@ -31,6 +33,7 @@ export function CartUpgrade() {
           <Button
             mode="contained-tonal"
             onPress={() => {
+              track({ type: 'offer_accepted', ...toOffer('upgrade', product, upgrade, 'cart') });
               replaceCartItem(product.id, toCartItem(upgrade));
               toast(t('recommendations.swapped'));
             }}>

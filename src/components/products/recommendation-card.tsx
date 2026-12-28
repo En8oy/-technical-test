@@ -5,16 +5,18 @@ import { Text } from 'react-native-paper';
 
 import { PressableScale } from '@/components/motion';
 import { Radius, Spacing } from '@/constants/theme';
+import { track, type OfferKind, type OfferRef } from '@/data/analytics';
 import type { Product } from '@/data/product';
+import { useOfferTracking } from '@/hooks/use-analytics';
 import { useTheme } from '@/hooks/use-theme';
 import { formatMoney } from '@/lib/format';
 
 import { openProduct } from './product-card';
 import { ProductImage } from './product-image';
 
-export type RecommendationKind = 'upgrade' | 'cheaper' | 'alternative';
 type Props = {
-  kind: RecommendationKind;
+  kind: OfferKind;
+  placement: OfferRef['placement'];
   product: Product;
   comparedTo: Product;
   /** Units being replaced: the price difference shown is for all of them */
@@ -22,10 +24,21 @@ type Props = {
   action?: ReactNode;
 };
 
+export const toOffer = (kind: OfferKind, from: Product, to: Product, placement: OfferRef['placement']): OfferRef => ({
+  kind,
+  placement,
+  fromProductId: from.id,
+  fromProductName: from.name,
+  toProductId: to.id,
+  toProductName: to.name,
+});
+
 /** A suggested product and, first of all, the reason: how much more space or how much money. */
-export function RecommendationCard({ kind, product, comparedTo, units = 1, action }: Props) {
+export function RecommendationCard({ kind, placement, product, comparedTo, units = 1, action }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const offer = toOffer(kind, comparedTo, product, placement);
+  useOfferTracking(offer);
   const difference = (product.price - comparedTo.price) * units;
   const price = formatMoney(Math.abs(difference));
   const { capacity } = product;
@@ -45,7 +58,10 @@ export function RecommendationCard({ kind, product, comparedTo, units = 1, actio
       <PressableScale
         style={styles.row}
         hoverScale={1}
-        onPress={() => openProduct(product.id)}
+        onPress={() => {
+          track({ type: 'offer_opened', ...offer });
+          openProduct(product.id);
+        }}
         accessibilityRole="link"
         accessibilityLabel={`${t(`recommendations.${kind}`)}: ${product.name}. ${reason}`}>
         <ProductImage picture={product.picture} width={104} />

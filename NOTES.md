@@ -79,3 +79,13 @@ How this app was built with AI: what was asked, what was decided, and what had t
 - The catalog is not stored for offline use; only the cart is.
 - With thousands of products, search and filters should move to the API.
 - Larger product photos use a URL pattern the API doesn't document. If one fails, the app uses the photo the API gives.
+
+## Shopper analytics (built in a separate branch)
+
+- **Goal:** let the admin see which products attract shoppers, which upsells and downsells work, and which carts are abandoned.
+- **Guests are anonymous:** a random id saved on the device. No sign-in, name or email is sent. The privacy notice was updated because it said that no data left the device.
+- **Two destinations:** the in-app panel (`/admin`) only knows this device. PostHog receives every shopper's events over HTTP, without an SDK. Showing PostHog's data inside the app needs a private key, so it needs a server.
+- **Alternatives discarded:** Cloudflare Web Analytics has no custom events. SQLite on the device has the same one-device limit, and on a server it needs hosting.
+- **Definitions:** a cart is abandoned after 30 minutes without activity. An offer is accepted when the shopper switches to it in the cart, or opens it and then adds that product. An offer counts as shown when its screen is open, even if it is below the fold.
+- **Limits:** the admin account is a demo, its password is in the bundle, and the panel is only hidden, not protected. Ad blockers can stop some events from reaching PostHog.
+- **Verified in the browser:** guest journey with a downsell, an upsell and an order. PostHog answered 200 to all 16 events. Guests that open `/admin` go to the sign-in screen, and the admin's own browsing is not counted.

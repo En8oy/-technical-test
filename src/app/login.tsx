@@ -37,9 +37,9 @@ export default function LoginScreen() {
     }
   });
 
-  const signInAsDemo = () => {
-    setValue('email', brand.demoUser.email, { shouldValidate: true });
-    setValue('password', brand.demoUser.password, { shouldValidate: true });
+  const signInAs = (account: { email: string; password: string }) => {
+    setValue('email', account.email, { shouldValidate: true });
+    setValue('password', account.password, { shouldValidate: true });
     onSubmit();
   };
 
@@ -92,8 +92,15 @@ export default function LoginScreen() {
           contentStyle={styles.cta}>
           {t('auth.login.submit')}
         </Button>
-        <Button mode="outlined" onPress={signInAsDemo} disabled={isSubmitting} contentStyle={styles.cta}>
+        <Button
+          mode="outlined"
+          onPress={() => signInAs(brand.demoUser)}
+          disabled={isSubmitting}
+          contentStyle={styles.cta}>
           {t('auth.login.useDemo')}
+        </Button>
+        <Button mode="text" onPress={() => signInAs(brand.demoAdmin)} disabled={isSubmitting} contentStyle={styles.cta}>
+          {t('auth.login.useDemoAdmin')}
         </Button>
       </View>
 

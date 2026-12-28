@@ -19,6 +19,7 @@ import { EmptyState, ErrorState, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import type { Product } from '@/data/product';
 import { pricePerGb } from '@/data/product-query';
+import { useProductTracking } from '@/hooks/use-analytics';
 import { useCart } from '@/hooks/use-cart';
 import { useCatalog } from '@/hooks/use-catalog';
 import { useResponsive } from '@/hooks/use-responsive';
@@ -57,6 +58,7 @@ function ProductDetail({ product }: { product: Product }) {
   const { qtyOf } = useCart();
   const toast = useToast();
   const qty = qtyOf(product.id);
+  useProductTracking(product);
 
   const share = async () => {
     try {

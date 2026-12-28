@@ -8,6 +8,7 @@ import { Button, Card, Divider, List, SegmentedButtons, Text } from 'react-nativ
 import { ProfileHeader } from '@/components/profile/profile-header';
 import { ConfirmDialog, Screen, Section } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { isAdmin } from '@/data/auth';
 import { useAppStore, type ThemeMode } from '@/data/store';
 import { useResponsive } from '@/hooks/use-responsive';
 import { useTheme } from '@/hooks/use-theme';
@@ -59,6 +60,19 @@ export default function ProfileScreen() {
 
   const account = (
     <>
+      {isAdmin(user) ? (
+        <Section title={t('admin.section')}>
+          <Card mode="elevated">
+            <List.Item
+              title={t('admin.title')}
+              description={t('admin.description')}
+              left={(p) => <List.Icon {...p} icon="chart-box-outline" />}
+              right={(p) => <List.Icon {...p} icon="chevron-right" />}
+              onPress={() => router.push('/admin')}
+            />
+          </Card>
+        </Section>
+      ) : null}
       {user ? (
         <Section title={t('profile.account')}>
           <Card mode="elevated">

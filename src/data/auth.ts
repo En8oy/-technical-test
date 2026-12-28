@@ -6,8 +6,11 @@ import { brand } from '@/config/brand';
 import { AppError } from '@/lib/errors';
 import { storage } from '@/lib/storage';
 
-export type User = { id: string; name: string; email: string; phone?: string; createdAt: string };
+export type User = { id: string; name: string; email: string; phone?: string; role?: 'admin'; createdAt: string };
 type StoredUser = User & { password: string }; // mock only: never store plain passwords in a real backend
+
+/** Demo only: the client can just hide the panel. Real data needs a server that checks who is asking. */
+export const isAdmin = (user: User | null) => user?.role === 'admin';
 
 const KEY = 'auth.users';
 const delay = (ms = 600) => new Promise((r) => setTimeout(r, ms));
@@ -15,11 +18,17 @@ const strip = ({ password: _p, ...user }: StoredUser): User => user;
 
 async function getUsers(): Promise<StoredUser[]> {
   const users = await storage.get<StoredUser[]>(KEY, []);
-  if (!users.some((u) => u.email === brand.demoUser.email)) {
-    users.push({ id: 'demo', ...brand.demoUser, createdAt: new Date().toISOString() });
-    await storage.set(KEY, users);
-  }
-  return users;
+  const demoUsers: Omit<StoredUser, 'createdAt'>[] = [
+    { id: 'demo', ...brand.demoUser },
+    { id: 'demo-admin', role: 'admin', ...brand.demoAdmin },
+  ];
+  // Matched by id: an account registered earlier with the admin's email must not take its place
+  const missing = demoUsers.filter((demo) => !users.some((u) => u.id === demo.id));
+  if (!missing.length) return users;
+  const createdAt = new Date().toISOString();
+  const all = [...missing.map((demo) => ({ ...demo, createdAt })), ...users];
+  await storage.set(KEY, all);
+  return all;
 }
 
 export async function signIn(email: string, password: string): Promise<User> {

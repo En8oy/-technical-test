@@ -4,6 +4,7 @@ import { Text } from 'react-native-paper';
 
 import { PressableScale } from '@/components/motion';
 import { Radius, Spacing } from '@/constants/theme';
+import { productRef, track } from '@/data/analytics';
 import { isSoldOut, type Product } from '@/data/product';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -22,7 +23,10 @@ export function ProductCard({ product }: { product: Product }) {
       <PressableScale
         style={styles.body}
         hoverScale={1}
-        onPress={() => openProduct(product.id)}
+        onPress={() => {
+          track({ type: 'product_clicked', ...productRef(product) });
+          openProduct(product.id);
+        }}
         accessibilityRole="link"
         accessibilityLabel={product.title}>
         <ProductImage picture={product.picture} faded={soldOut} />
