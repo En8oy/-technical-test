@@ -10,6 +10,7 @@ import { ConfirmDialog, Screen, Section } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useAppStore, type ThemeMode } from '@/data/store';
 import { useResponsive } from '@/hooks/use-responsive';
+import { useSignOut } from '@/hooks/use-sign-out';
 import { useTheme } from '@/hooks/use-theme';
 import { LANGUAGES, type Language, type LanguagePreference } from '@/i18n';
 
@@ -18,7 +19,8 @@ export default function ProfileScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { isWide } = useResponsive();
-  const { user, signOut, themeMode, setThemeMode, language, setLanguage } = useAppStore();
+  const { user, themeMode, setThemeMode, language, setLanguage } = useAppStore();
+  const signOut = useSignOut();
   const [confirmLogout, setConfirmLogout] = useState(false);
 
   const languageOptions = [

@@ -6,6 +6,7 @@ import { Avatar, IconButton, Text } from 'react-native-paper';
 import { brand } from '@/config/brand';
 import { Spacing } from '@/constants/theme';
 import { useAppStore } from '@/data/store';
+import { useSignOut } from '@/hooks/use-sign-out';
 import { useTheme } from '@/hooks/use-theme';
 import { initials } from '@/lib/format';
 
@@ -16,7 +17,8 @@ export function SidebarUserCard({ collapsed }: { collapsed?: boolean }) {
   const { t } = useTranslation();
   const palette = useSidebarPalette();
   const { isDark } = useTheme();
-  const { user, signOut, setThemeMode } = useAppStore();
+  const { user, setThemeMode } = useAppStore();
+  const signOut = useSignOut();
   const inverted = brand.sidebar.variant === 'primary';
   if (!user) return null;
 
