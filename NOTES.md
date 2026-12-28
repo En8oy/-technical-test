@@ -114,3 +114,17 @@ How this app was built with AI: what was asked, what was decided, and what had t
 - **Cart count:** the header and the cart counted units, so five of the same drive looked like five products. They now count different products. The units show in the quantity of each line, and on the product page as a text instead of a number in "Go to cart".
 - **Signing out goes to the catalog:** it used to leave the customer on the account page. The three sign-out buttons share `useSignOut`.
 - **Renamed from Voltio to Cyberpuerta:** the user asked for the name of the company the test is for. This replaces the "own brand" decision above. To keep it from looking official, it doesn't use their logo, the header says "Demo", and the sign-in screens, the legal texts and the link preview say it is a technical test.
+
+## State, storage and validation
+
+**Cart**
+- **In memory:** React Context + `useState` (`src/data/store.tsx`) shares the cart with every screen. The state is small, so Redux or Zustand would add little.
+- **Saved on the device:** AsyncStorage (`src/lib/storage.ts`), which is `localStorage` on the web and the phone's storage in native apps. The catalog API is read-only and buying needs no sign-in, so there is no server cart.
+- **Checked when shown:** `useCart` compares the saved lines with the live catalog and tells the shopper when price or stock changed.
+- **Limits:** the cart stays in one browser and isn't tied to the account. A real store would keep it on a server and check price and stock again at payment.
+
+**Types and Zod**
+- **Zod where outside data comes in,** because it has to be checked while the app runs: API responses (an invalid product is skipped, the rest still loads), forms (with react-hook-form) and environment variables.
+- **Form types are inferred** from the schemas with `z.infer`, so they aren't written twice.
+- **TypeScript only** for data the app creates itself: the parsed `Product`, the cart, orders and analytics events.
+- **Known gap:** data read from the device storage isn't validated with Zod. Broken JSON falls back to the initial value, but a wrong shape would be accepted. Next step: validate it when it is read.
