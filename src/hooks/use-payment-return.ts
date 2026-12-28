@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { confirmPayment } from '@/data/payments';
 import { useAppStore } from '@/data/store';
 import { useAsync } from '@/hooks/use-async';
+import { celebrate } from '@/lib/celebrate';
 
 /** Back from Stripe (`?session_id=`): confirms the payment and turns the cart into a paid order, only once. */
 export function usePaymentReturn() {
@@ -17,7 +18,10 @@ export function usePaymentReturn() {
 
   useEffect(() => {
     if (!payment || !sessionId) return;
-    if (lastOrder?.id !== payment.id) placeOrder(cart, payment);
+    if (lastOrder?.id !== payment.id) {
+      placeOrder(cart, payment);
+      celebrate(); // the browser may mute the sound here: there was no press on this page
+    }
     router.setParams({ session_id: undefined }); // reloading or sharing the page doesn't repeat the check
   }, [payment, sessionId, lastOrder, cart, placeOrder]);
 
