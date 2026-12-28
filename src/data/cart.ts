@@ -1,25 +1,70 @@
 /**
- * CART + FAVORITES: pure state helpers (tested) used by the global store.
- * A cart line keeps a snapshot of what's needed to render it without refetching.
+ * CART: pure helpers used by the global store.
+ * Each line keeps a snapshot of the product, so the cart renders before the catalog loads.
+ * `resolveCart` then checks it against the live catalog (price and stock may have changed since).
  */
-export type CartLine = { id: string; title: string; price: number; image: string; qty: number; maxQty?: number };
+import type { Product } from '@/data/product';
 
-export const MAX_QTY = 99;
+export type CartLine = { id: string; name: string; price: number; picture: string; qty: number; stock: number };
+export type CartItem = Omit<CartLine, 'qty'>;
 
-export function addLine(cart: CartLine[], item: Omit<CartLine, 'qty'>, qty = 1): CartLine[] {
-  const limit = Math.min(item.maxQty ?? MAX_QTY, MAX_QTY);
-  const existing = cart.find((l) => l.id === item.id);
-  if (existing) return cart.map((l) => (l.id === item.id ? { ...l, ...item, qty: Math.min(l.qty + qty, limit) } : l));
-  return [...cart, { ...item, qty: Math.min(qty, limit) }];
+export const toCartItem = ({ id, name, price, picture, stock }: Product): CartItem => ({
+  id,
+  name,
+  price,
+  picture,
+  stock,
+});
+
+/** Sets the units of a product, limited to its stock. Zero or less removes the line. */
+export function setLine(cart: CartLine[], item: CartItem, qty: number): CartLine[] {
+  const limited = Math.min(Math.floor(qty), item.stock);
+  if (limited <= 0) return cart.filter((l) => l.id !== item.id);
+  const line = { ...item, qty: limited };
+  return cart.some((l) => l.id === item.id) ? cart.map((l) => (l.id === item.id ? line : l)) : [...cart, line];
 }
 
-/** qty ≤ 0 removes the line */
-export function setLineQty(cart: CartLine[], id: string, qty: number): CartLine[] {
-  if (qty <= 0) return cart.filter((l) => l.id !== id);
-  return cart.map((l) => (l.id === id ? { ...l, qty: Math.min(qty, l.maxQty ?? MAX_QTY, MAX_QTY) } : l));
+/** Adds units to whatever is already in the cart, limited to the stock. */
+export const addToLine = (cart: CartLine[], item: CartItem, qty = 1) =>
+  setLine(cart, item, (cart.find((l) => l.id === item.id)?.qty ?? 0) + qty);
+
+/** Swaps a product for another one in the same position, keeping the units (up to the new stock). */
+export function replaceLine(cart: CartLine[], id: string, item: CartItem): CartLine[] {
+  const old = cart.find((l) => l.id === id);
+  if (!old || item.stock <= 0) return cart;
+  const merged = (cart.find((l) => l.id === item.id)?.qty ?? 0) + old.qty;
+  return cart
+    .filter((l) => l.id !== item.id)
+    .map((l) => (l.id === id ? { ...item, qty: Math.min(merged, item.stock) } : l));
+}
+
+export type ResolvedLine = CartLine & {
+  /** 'reduced': fewer units available than requested · 'unavailable': sold out or no longer sold */
+  issue?: 'reduced' | 'unavailable';
+  /** Price when it was added, only if it changed */
+  previousPrice?: number;
+};
+
+/** Cart lines with live price and stock. Until the catalog is complete, a missing product keeps its snapshot. */
+export function resolveCart(
+  cart: CartLine[],
+  byId: ReadonlyMap<string, Product>,
+  catalogComplete: boolean,
+): ResolvedLine[] {
+  return cart.map((line) => {
+    const product = byId.get(line.id);
+    if (!product) return catalogComplete ? { ...line, qty: 0, stock: 0, issue: 'unavailable' } : line;
+    const qty = Math.min(line.qty, product.stock);
+    return {
+      ...toCartItem(product),
+      qty,
+      issue: qty === 0 ? 'unavailable' : qty < line.qty ? 'reduced' : undefined,
+      previousPrice: product.price !== line.price ? line.price : undefined,
+    };
+  });
 }
 
 export const cartCount = (cart: CartLine[]) => cart.reduce((n, l) => n + l.qty, 0);
 export const cartSubtotal = (cart: CartLine[]) => cart.reduce((sum, l) => sum + l.price * l.qty, 0);
 
-export const toggleId = (ids: string[], id: string) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
+export type Order = { id: string; lines: CartLine[]; total: number };

@@ -3,10 +3,11 @@ import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ColorValue } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Logo } from '@/components/logo';
 import { WideTabBar, wideTabBarPosition } from '@/components/navigation';
-import { useAppStore } from '@/data/store';
-import { useAccess } from '@/hooks/use-access';
+import { useCart } from '@/hooks/use-cart';
 import { useResponsive } from '@/hooks/use-responsive';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -19,12 +20,15 @@ function icon(name: IconName, active: IconName) {
   return TabIcon;
 }
 
+/** The default height cuts the labels on web */
+const TAB_BAR_HEIGHT = 60;
+
 export default function TabsLayout() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { isWide } = useResponsive();
-  const { cartCount } = useAppStore();
-  const { can } = useAccess();
+  const { count } = useCart();
+  const { bottom } = useSafeAreaInsets();
   return (
     <Tabs
       // Phones: default bottom tab bar. Tablet/desktop: sidebar or top bar (brand.navigation.wide).
@@ -39,6 +43,7 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
+          height: TAB_BAR_HEIGHT + bottom,
         },
         headerStyle: { backgroundColor: colors.surface },
         headerTintColor: colors.text,
@@ -48,29 +53,19 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: t('nav.home'),
-          tabBarIcon: icon('home-outline', 'home'),
+          title: t('nav.catalog'),
+          headerTitle: () => <Logo size={30} withName />,
+          tabBarIcon: icon('storefront-outline', 'storefront'),
         }}
       />
       <Tabs.Screen
-        name="explore"
+        name="cart"
         options={{
-          title: t('nav.explore'),
-          tabBarIcon: icon('compass-outline', 'compass'),
+          title: t('nav.cart'),
+          tabBarIcon: icon('cart-outline', 'cart'),
+          tabBarBadge: count ? (count > 99 ? '99+' : count) : undefined,
         }}
       />
-      {/* Role-based tab: guard blocks the route, href: null hides the button (permissions: config/access.ts) */}
-      <Tabs.Protected guard={can('cart.use')} redirectTo="index">
-        <Tabs.Screen
-          name="cart"
-          options={{
-            title: t('nav.cart'),
-            tabBarIcon: icon('cart-outline', 'cart'),
-            tabBarBadge: cartCount ? (cartCount > 99 ? '99+' : cartCount) : undefined,
-            ...(can('cart.use') ? {} : { href: null }),
-          }}
-        />
-      </Tabs.Protected>
       <Tabs.Screen
         name="profile"
         options={{

@@ -25,14 +25,17 @@ How this app was built with AI: what was asked, what was decided, and what had t
 
 ### Scope
 
-- **Problem:** _pending_
-- **Must have:** _pending_
+- **Problem:** Consume a products API and use it to simulate the state of a shopping app where customers buy those products.
+- **Must have:** A sales funnel: product list → cart → upsell → downsell (when it applies) → thank you page.
 - **Left out, and why:** _pending_
 
 ### Decisions
 
 | Time | Decision | Alternatives | Why |
 |---|---|---|---|
+| 11:08 | Build the purchase flow as a sales funnel, with upsell and downsell offers between the cart and the thank you page | _pending_ | Maximize sales: customers often don't know about current offers or which products relate to what they are buying. Showing them a relevant offer during the purchase makes it more likely that they accept it. |
+| 11:13 | Add product tracking to the app. The event structure is still being defined | _pending_ | Build a base of product data that can be analyzed and used to improve sales. |
+| 11:16 | Add quick filters to the product list | _pending_ | The API only offers solid state drives, so quick filters let customers narrow down what they are looking for fast. |
 
 ### Corrections to AI output
 

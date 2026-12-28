@@ -1,32 +1,57 @@
-import { addLine, cartCount, cartSubtotal, setLineQty, toggleId, type CartLine } from '@/data/cart';
+import { addToLine, cartCount, cartSubtotal, replaceLine, resolveCart, setLine, toCartItem } from '@/data/cart';
+import { makeProduct } from '@/test/products';
 
-const item = { id: '1', title: 'A', price: 10, image: '' };
+const product = makeProduct({ id: 'a', price: 100, stock: 3 });
+const item = toCartItem(product);
+const byId = (...list: ReturnType<typeof makeProduct>[]) => new Map(list.map((p) => [p.id, p]));
 
-describe('cart helpers', () => {
-  it('adds a new line and increments an existing one', () => {
-    let cart: CartLine[] = addLine([], item);
-    cart = addLine(cart, item, 2);
-    expect(cart).toHaveLength(1);
-    expect(cart[0].qty).toBe(3);
+describe('cart lines', () => {
+  it('never goes over the stock', () => {
+    expect(addToLine(addToLine([], item, 2), item, 5)[0].qty).toBe(3);
+    expect(setLine([], item, 99)[0].qty).toBe(3);
   });
 
-  it('caps quantity at the stock limit', () => {
-    const cart = addLine([], { ...item, maxQty: 2 }, 5);
-    expect(cart[0].qty).toBe(2);
+  it('does not add sold out products', () => {
+    expect(addToLine([], { ...item, stock: 0 })).toEqual([]);
   });
 
-  it('removes a line when qty goes to 0', () => {
-    expect(setLineQty(addLine([], item), '1', 0)).toEqual([]);
+  it('removes the line at zero units', () => {
+    expect(setLine(addToLine([], item), item, 0)).toEqual([]);
   });
 
-  it('computes count and subtotal', () => {
-    const cart = addLine(addLine([], item, 2), { ...item, id: '2', price: 5.5 });
-    expect(cartCount(cart)).toBe(3);
-    expect(cartSubtotal(cart)).toBe(25.5);
+  it('adds up units and subtotal', () => {
+    const cart = addToLine(addToLine([], item, 2), { ...item, id: 'b', price: 50 });
+    expect([cartCount(cart), cartSubtotal(cart)]).toEqual([3, 250]);
   });
 
-  it('toggles favorite ids', () => {
-    expect(toggleId(toggleId([], 'a'), 'a')).toEqual([]);
-    expect(toggleId(['a'], 'b')).toEqual(['a', 'b']);
+  it('switches a product in place, merging it if it was already there', () => {
+    const cart = addToLine(addToLine([], item, 2), { ...item, id: 'b', stock: 10 });
+    const next = replaceLine(cart, 'a', { ...item, id: 'b', stock: 10 });
+    expect(next.map((l) => [l.id, l.qty])).toEqual([['b', 3]]);
+  });
+});
+
+describe('resolveCart', () => {
+  const cart = addToLine([], item, 3);
+
+  it('applies the live price and remembers the old one', () => {
+    const [line] = resolveCart(cart, byId({ ...product, price: 80 }), true);
+    expect(line).toMatchObject({ price: 80, previousPrice: 100, qty: 3 });
+  });
+
+  it('reduces the units when the stock dropped', () => {
+    expect(resolveCart(cart, byId({ ...product, stock: 1 }), true)[0]).toMatchObject({ qty: 1, issue: 'reduced' });
+  });
+
+  it('leaves sold out and discontinued products out of the total', () => {
+    for (const catalog of [byId({ ...product, stock: 0 }), byId(makeProduct({ id: 'z' }))]) {
+      const lines = resolveCart(cart, catalog, true);
+      expect(lines[0].issue).toBe('unavailable');
+      expect(cartSubtotal(lines)).toBe(0);
+    }
+  });
+
+  it('trusts the saved line while the catalog is still loading', () => {
+    expect(resolveCart(cart, new Map(), false)).toEqual(cart);
   });
 });

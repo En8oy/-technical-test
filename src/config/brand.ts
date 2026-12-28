@@ -21,11 +21,11 @@
 
 export const brand = {
   // ── Identity ──────────────────────────────────────────────────────────────
-  name: 'My App',
-  shortName: 'My App',
-  description: 'Mobile + web app skeleton built with Expo and React Native Web.', // store/PWA metadata
-  slug: 'my-app', // url-safe, used by Expo
-  scheme: 'myapp', // deep link scheme: myapp://
+  name: 'Voltio',
+  shortName: 'Voltio',
+  description: 'Encuentra el SSD ideal: filtra por capacidad, formato y conexión.', // store/PWA metadata
+  slug: 'voltio', // url-safe, used by Expo
+  scheme: 'voltio', // deep link scheme: voltio://
   version: '1.0.0',
 
   // ── Logo ──────────────────────────────────────────────────────────────────
@@ -33,17 +33,17 @@ export const brand = {
   // Leave null to use `icon` (any MaterialCommunityIcons name) inside a colored circle.
   logo: {
     image: null as number | null,
-    icon: 'shape-outline',
+    icon: 'lightning-bolt',
   },
 
   // ── Colors ────────────────────────────────────────────────────────────────
   // Only `primary` is required. Light + dark palettes, soft tints and text-on-primary
   // contrast are computed in src/constants/theme.ts. Use `overrides` to force any token.
   colors: {
-    primary: '#4F46E5',
-    secondary: '#0EA5E9',
+    primary: '#0B57D0',
+    secondary: '#F59E0B',
     success: '#16A34A',
-    warning: '#D97706',
+    warning: '#B45309',
     danger: '#DC2626',
     overrides: {
       light: {} as Record<string, string>,
@@ -66,9 +66,9 @@ export const brand = {
 
   // ── Company & legal ───────────────────────────────────────────────────────
   company: {
-    legalName: 'My Company Inc.',
+    legalName: 'Voltio (demo)',
     supportEmail: 'support@example.com',
-    website: 'https://example.com',
+    website: 'https://technical-test-stonks6.vercel.app',
   },
   legal: {
     updatedAt: '2027-01-01', // ISO date, formatted per language
@@ -77,7 +77,7 @@ export const brand = {
   // ── Navigation on tablet/desktop (phones always use the bottom tab bar) ──
   navigation: {
     // 'sidebar' = vertical bar on the left · 'header' = horizontal bar on top
-    wide: 'sidebar' as 'sidebar' | 'header',
+    wide: 'header' as 'sidebar' | 'header',
     // Secondary links (labelKey = i18n key): sidebar "More" section / header user menu. [] = hidden.
     links: [
       { icon: 'file-document-outline', labelKey: 'nav.terms', href: '/terms' },
@@ -101,12 +101,8 @@ export const brand = {
     { icon: 'shield-check-outline', key: 'secure' },
   ] as const,
 
-  // ── Demo account (seeded by the mock auth so reviewers can log in) ─────────
-  // One demo account per role (login screen buttons + mock auth). Roles: src/config/access.ts
-  demoUsers: [
-    { role: 'customer', name: 'Demo User', email: 'demo@demo.com', password: 'Demo1234' },
-    { role: 'admin', name: 'Admin Demo', email: 'admin@demo.com', password: 'Demo1234' },
-  ] as const,
+  // ── Demo account (mock auth; button on the login screen) ──────────────────
+  demoUser: { name: 'Cliente Demo', email: 'demo@demo.com', password: 'Demo1234' },
 };
 
 export type Brand = typeof brand;

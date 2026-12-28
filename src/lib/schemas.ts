@@ -6,7 +6,6 @@
  */
 import { z } from 'zod';
 
-import { ITEM_CATEGORIES, ITEM_CONDITIONS, ITEM_TAGS } from '@/data/items';
 import type { TranslationKey } from '@/i18n';
 
 const msg = (key: TranslationKey) => key;
@@ -55,21 +54,3 @@ export type ForgotPasswordForm = z.infer<typeof forgotPasswordSchema>;
 
 export const profileSchema = z.object({ name: nameField, phone: phoneField });
 export type ProfileForm = z.infer<typeof profileSchema>;
-
-/** Item create/edit form (see src/data/items.ts and <ItemForm>). Exercises every form-kit field. */
-export const itemFormSchema = z.object({
-  title: z.string().trim().min(2, msg('validation.titleRequired')).max(80, msg('validation.titleMax')),
-  category: z.enum(ITEM_CATEGORIES, { error: msg('validation.selectRequired') }),
-  condition: z.enum(ITEM_CONDITIONS, { error: msg('validation.selectRequired') }),
-  tags: z.array(z.enum(ITEM_TAGS)).max(2, msg('validation.tagsMax')),
-  price: z.number({ error: msg('validation.numberRequired') }).positive(msg('validation.pricePositive')),
-  stock: z
-    .number({ error: msg('validation.numberRequired') })
-    .int()
-    .min(0, msg('validation.stockMin')),
-  releaseDate: z.string().min(1, msg('validation.dateRequired')),
-  active: z.boolean(),
-  image: z.string(),
-  description: z.string().trim().max(500, msg('validation.descriptionMax')),
-});
-export type ItemForm = z.infer<typeof itemFormSchema>;

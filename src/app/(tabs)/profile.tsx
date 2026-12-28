@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { Button, Card, Divider, List, SegmentedButtons, Text } from 'react-native-paper';
 
-import { NotificationsSection } from '@/components/profile/notifications-section';
 import { ProfileHeader } from '@/components/profile/profile-header';
 import { ConfirmDialog, Screen, Section } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
@@ -55,27 +54,28 @@ export default function ProfileScreen() {
           </Card.Content>
         </Card>
       </Section>
-      <NotificationsSection />
     </>
   );
 
   const account = (
     <>
-      <Section title={t('profile.account')}>
-        <Card mode="elevated">
-          <List.Item
-            title={t('profile.phone')}
-            description={user?.phone || t('profile.notSet')}
-            left={(p) => <List.Icon {...p} icon="phone-outline" />}
-          />
-          <Divider />
-          <List.Item
-            title={t('auth.email')}
-            description={user?.email}
-            left={(p) => <List.Icon {...p} icon="email-outline" />}
-          />
-        </Card>
-      </Section>
+      {user ? (
+        <Section title={t('profile.account')}>
+          <Card mode="elevated">
+            <List.Item
+              title={t('profile.phone')}
+              description={user.phone || t('profile.notSet')}
+              left={(p) => <List.Icon {...p} icon="phone-outline" />}
+            />
+            <Divider />
+            <List.Item
+              title={t('auth.email')}
+              description={user.email}
+              left={(p) => <List.Icon {...p} icon="email-outline" />}
+            />
+          </Card>
+        </Section>
+      ) : null}
       <Section title={t('profile.legal')}>
         <Card mode="elevated">
           <List.Item
@@ -101,15 +101,29 @@ export default function ProfileScreen() {
       {t('common.version', { version: Constants.expoConfig?.version ?? '1.0.0' })}
     </Text>
   );
-  const logoutButton = (
+  const logoutButton = user ? (
     <Button mode="contained-tonal" icon="logout" textColor={colors.danger} onPress={() => setConfirmLogout(true)}>
       {t('profile.logout')}
     </Button>
-  );
+  ) : null;
 
   return (
     <Screen width={isWide ? 'wide' : 'narrow'}>
-      <ProfileHeader user={user} wide={isWide} onEdit={() => router.push('/edit-profile')} />
+      {user ? (
+        <ProfileHeader user={user} wide={isWide} onEdit={() => router.push('/edit-profile')} />
+      ) : (
+        <Card mode="elevated">
+          <Card.Content style={styles.guest}>
+            <Text variant="titleMedium">{t('account.guestTitle')}</Text>
+            <Text variant="bodyMedium" style={{ color: colors.textSecondary }}>
+              {t('account.guestMessage')}
+            </Text>
+            <Button mode="outlined" onPress={() => router.push('/login')}>
+              {t('auth.login.submit')}
+            </Button>
+          </Card.Content>
+        </Card>
+      )}
 
       {isWide ? (
         <View style={styles.columns}>
@@ -142,6 +156,7 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  guest: { gap: Spacing.sm, alignItems: 'flex-start' },
   columns: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.xl },
   column: { flex: 1, gap: Spacing.lg },
   footerMobile: { gap: Spacing.md, alignItems: 'stretch' },

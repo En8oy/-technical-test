@@ -1,7 +1,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 
 import * as auth from '@/data/auth';
-import { addLine, cartCount, setLineQty, toggleId, type CartLine } from '@/data/cart';
+import { addToLine, cartSubtotal, replaceLine, setLine, type CartItem, type CartLine, type Order } from '@/data/cart';
 import type { User } from '@/data/auth';
 import { usePersistedState } from '@/hooks/use-persisted-state';
 import type { LanguagePreference } from '@/i18n';
@@ -9,13 +9,12 @@ import type { LanguagePreference } from '@/i18n';
 /**
  * GLOBAL APP STATE: React Context + persistence (AsyncStorage / localStorage on web).
  *
- * Infrastructure only: session + theme + language preferences.
- * To add your project's state (cart, filters, drafts…):
- *   1. const [cart, setCart, hCart] = usePersistedState<CartItem[]>('cart', []);
+ * Session, preferences and cart. To add more state:
+ *   1. const [drafts, setDrafts, hDrafts] = usePersistedState<Draft[]>('drafts', []);
  *      (or plain useState if it shouldn't survive reloads)
  *   2. add it + its actions to the AppState type and the `value` object
  *   3. include its hydration flag in `hydrated`
- * Components read it with `const { cart, addToCart } = useAppStore();`
+ * Components read it with `const { user, signOut } = useAppStore();`
  */
 export type ThemeMode = 'system' | 'light' | 'dark';
 
@@ -34,16 +33,16 @@ type AppState = {
   /** 'system' follows the device; applied to i18n by the root layout */
   language: LanguagePreference;
   setLanguage: (l: LanguagePreference) => void;
-  // ── shop (sample: favorites + cart, persisted) ──
-  favorites: string[];
-  toggleFavorite: (id: string) => void;
+  // ── shop (persisted) ──
+  /** Lines as stored. To display them use `useCart()`, which applies the live price and stock */
   cart: CartLine[];
-  /** total units, for badges */
-  cartCount: number;
-  addToCart: (item: Omit<CartLine, 'qty'>, qty?: number) => void;
-  setCartQty: (id: string, qty: number) => void;
+  addToCart: (item: CartItem, qty?: number) => void;
+  setCartItem: (item: CartItem, qty: number) => void;
+  replaceCartItem: (id: string, item: CartItem) => void;
   clearCart: () => void;
-  // ── ADD YOUR STATE HERE ──
+  lastOrder: Order | null;
+  /** Demo checkout: saves the order on the device and empties the cart. Nothing is charged */
+  placeOrder: (lines: CartLine[]) => void;
 };
 
 const Ctx = createContext<AppState | null>(null);
@@ -52,12 +51,12 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [user, setUser, hUser] = usePersistedState<User | null>('session', null);
   const [themeMode, setThemeMode, hTheme] = usePersistedState<ThemeMode>('themeMode', 'system');
   const [language, setLanguage, hLang] = usePersistedState<LanguagePreference>('language', 'system');
-  const [favorites, setFavorites, hFav] = usePersistedState<string[]>('favorites', []);
-  const [cart, setCart, hCart] = usePersistedState<CartLine[]>('cart', []);
+  const [cart, setCart, hCart] = usePersistedState<CartLine[]>('shop.cart', []);
+  const [lastOrder, setLastOrder, hOrder] = usePersistedState<Order | null>('shop.lastOrder', null);
 
   const value = useMemo<AppState>(
     () => ({
-      hydrated: hUser && hTheme && hLang && hFav && hCart,
+      hydrated: hUser && hTheme && hLang && hCart && hOrder,
       user,
       signIn: async (email, password) => setUser(await auth.signIn(email, password)),
       signUp: async (data) => setUser(await auth.signUp(data)),
@@ -70,30 +69,33 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setThemeMode,
       language,
       setLanguage,
-      favorites,
-      toggleFavorite: (id) => setFavorites((ids) => toggleId(ids, id)),
       cart,
-      cartCount: cartCount(cart),
-      addToCart: (item, qty) => setCart((c) => addLine(c, item, qty)),
-      setCartQty: (id, qty) => setCart((c) => setLineQty(c, id, qty)),
+      addToCart: (item, qty) => setCart((c) => addToLine(c, item, qty)),
+      setCartItem: (item, qty) => setCart((c) => setLine(c, item, qty)),
+      replaceCartItem: (id, item) => setCart((c) => replaceLine(c, id, item)),
       clearCart: () => setCart([]),
+      lastOrder,
+      placeOrder: (lines) => {
+        setLastOrder({ id: Date.now().toString(36).slice(-6).toUpperCase(), lines, total: cartSubtotal(lines) });
+        setCart([]);
+      },
     }),
     [
       hUser,
       hTheme,
       hLang,
-      hFav,
       hCart,
+      hOrder,
       user,
       themeMode,
       language,
-      favorites,
       cart,
+      lastOrder,
       setUser,
       setThemeMode,
       setLanguage,
-      setFavorites,
       setCart,
+      setLastOrder,
     ],
   );
 

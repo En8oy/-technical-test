@@ -1,4 +1,3 @@
-export * from './grid-list';
 export * from './screen';
 export * from './page-transition';
 export * from './section';

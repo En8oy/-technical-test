@@ -16,8 +16,14 @@ function numberFormat(locale: string, options: Intl.NumberFormatOptions) {
   return f;
 }
 
+/** Whole amounts drop the ".00": prices are easier to compare. */
 export const formatMoney = (n: number) =>
-  numberFormat(currentLocale(), { style: 'currency', currency: brand.currency }).format(n);
+  numberFormat(currentLocale(), {
+    style: 'currency',
+    currency: brand.currency,
+    minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(n);
 
 export const formatNumber = (n: number) => numberFormat(currentLocale(), {}).format(n);
 

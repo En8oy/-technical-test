@@ -36,7 +36,12 @@ export async function fetchJsonWithHeaders<S extends z.ZodType = z.ZodType<unkno
     const res = await fetch(url, {
       ...rest,
       body: body === undefined ? undefined : JSON.stringify(body),
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...headers },
+      headers: {
+        Accept: 'application/json',
+        // Only with a body: on a GET it would force a CORS preflight before every request.
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...headers,
+      },
       signal: controller.signal,
     });
     if (!res.ok) throw new ApiError('errors.server', res.status);
@@ -68,6 +73,5 @@ export async function fetchJson<S extends z.ZodType = z.ZodType<unknown>>(
 
 /** fetchJson against env.apiUrl: api('/users', { schema: UserList }) */
 export function api<S extends z.ZodType = z.ZodType<unknown>>(path: string, options?: Options<S>) {
-  if (!env.apiUrl) throw new ApiError('errors.apiUrlMissing');
   return fetchJson<S>(env.apiUrl.replace(/\/$/, '') + path, options);
 }

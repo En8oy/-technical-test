@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import i18n, { LANGUAGES, resolveLanguage } from '@/i18n';
 import en from '@/i18n/locales/en';
 import es from '@/i18n/locales/es';
@@ -18,7 +19,7 @@ describe('i18n', () => {
   it('translates with interpolation and global variables', async () => {
     await i18n.changeLanguage('en');
     expect(i18n.t('auth.register.welcome', { name: 'Jane' })).toBe('Welcome, Jane!');
-    expect(i18n.t('legal.termsIntro')).toContain('My App');
+    expect(i18n.t('legal.termsIntro')).toContain(brand.name);
     await i18n.changeLanguage('es');
     expect(i18n.t('auth.register.welcome', { name: 'Ana' })).toBe('¡Bienvenido, Ana!');
   });

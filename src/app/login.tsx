@@ -9,7 +9,6 @@ import { Button, HelperText, Text } from 'react-native-paper';
 import { AuthHeader } from '@/components/auth-header';
 import { AuthShell } from '@/components/auth-shell';
 import { FormTextInput } from '@/components/form';
-import { ROLES } from '@/config/access';
 import { brand } from '@/config/brand';
 import { Spacing } from '@/constants/theme';
 import { useAppStore } from '@/data/store';
@@ -38,10 +37,9 @@ export default function LoginScreen() {
     }
   });
 
-  /** Demo accounts (one per role, brand.demoUsers): fill the form and sign in. */
-  const signInAsDemo = (demo: (typeof brand.demoUsers)[number]) => {
-    setValue('email', demo.email, { shouldValidate: true });
-    setValue('password', demo.password, { shouldValidate: true });
+  const signInAsDemo = () => {
+    setValue('email', brand.demoUser.email, { shouldValidate: true });
+    setValue('password', brand.demoUser.password, { shouldValidate: true });
     onSubmit();
   };
 
@@ -94,23 +92,9 @@ export default function LoginScreen() {
           contentStyle={styles.cta}>
           {t('auth.login.submit')}
         </Button>
-        <Text variant="labelMedium" style={styles.demoLabel}>
+        <Button mode="outlined" onPress={signInAsDemo} disabled={isSubmitting} contentStyle={styles.cta}>
           {t('auth.login.useDemo')}
-        </Text>
-        <View style={styles.demoRow}>
-          {brand.demoUsers.map((demo) => (
-            <Button
-              key={demo.role}
-              mode="outlined"
-              icon={ROLES[demo.role].icon}
-              onPress={() => signInAsDemo(demo)}
-              disabled={isSubmitting}
-              style={styles.flex}
-              contentStyle={styles.cta}>
-              {t(`roles.${demo.role}`)}
-            </Button>
-          ))}
-        </View>
+        </Button>
       </View>
 
       <View style={styles.footer}>
@@ -129,9 +113,6 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  demoLabel: { textAlign: 'center', opacity: 0.7, marginTop: 4 },
-  demoRow: { flexDirection: 'row', gap: 8 },
-  flex: { flex: 1 },
   form: { gap: Spacing.sm },
   forgot: { alignSelf: 'flex-end' },
   cta: { paddingVertical: Spacing.xs },

@@ -2,9 +2,6 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 import { brand } from './src/config/brand.ts';
 
-// Build-time only (not an EXPO_PUBLIC_ var): enables Expo push tokens on iOS/Android. See .env.example.
-const easProjectId = process.env.EAS_PROJECT_ID || undefined;
-
 /** Expo config generated from src/config/brand.ts: don't hardcode branding here. */
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -35,12 +32,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     themeColor: brand.colors.primary,
     lang: brand.defaultLanguage,
   },
-  extra: { ...config.extra, ...(easProjectId ? { eas: { projectId: easProjectId } } : {}) },
   plugins: [
     'expo-router',
-    ['expo-notifications', { color: brand.colors.primary }],
-    // iOS permission prompt (native strings can't use i18n)
-    ['expo-image-picker', { photosPermission: `Allow ${brand.name} to access your photos to attach images.` }],
     [
       'expo-splash-screen',
       { backgroundColor: brand.colors.primary, image: './assets/brand/splash-icon.png', imageWidth: 76 },

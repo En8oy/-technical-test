@@ -1,7 +1,7 @@
 import '@/global.css';
 
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { router, Stack, ThemeProvider, type Href } from 'expo-router';
+import { Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,11 +14,9 @@ import { ToastProvider } from '@/components/toast';
 import { LoadingState } from '@/components/ui';
 import { NavThemeDark, NavThemeLight, PaperDark, PaperLight } from '@/constants/paper-theme';
 import { AppStoreProvider, useAppStore } from '@/data/store';
-import { useAccess } from '@/hooks/use-access';
 import { useDocumentTitle } from '@/hooks/use-document-title';
 import { useTheme } from '@/hooks/use-theme';
 import i18n, { LANGUAGES, resolveLanguage } from '@/i18n'; // importing initializes i18next
-import { addNotificationTapListener } from '@/lib/push';
 import { registerServiceWorker } from '@/lib/pwa';
 
 // Any render error below this layout shows the global error screen (with retry).
@@ -47,15 +45,11 @@ function useApplyLanguage() {
   }, [resolved]);
 }
 
-/** PWA service worker (web) + opening the route attached to a tapped notification. */
-function usePlatformServices(navigationReady: boolean) {
+/** PWA service worker (web). */
+function useServiceWorker() {
   useEffect(() => {
     registerServiceWorker();
   }, []);
-  useEffect(() => {
-    if (!navigationReady) return; // the Stack mounts after hydration: wait before routing
-    return addNotificationTapListener((route) => router.push(route as Href));
-  }, [navigationReady]);
 }
 
 function Shell() {
@@ -63,9 +57,8 @@ function Shell() {
   const { isDark } = useTheme();
   const { user, hydrated } = useAppStore();
   const isAuthed = !!user;
-  const { can } = useAccess();
   useApplyLanguage();
-  usePlatformServices(hydrated);
+  useServiceWorker();
   useDocumentTitle(hydrated);
 
   return (
@@ -86,21 +79,19 @@ function Shell() {
                 // Native slide on iOS & Android (web uses <PageTransition> inside <Screen>).
                 animation: 'ios_from_right',
               }}>
+              {/* The whole store is public: signing in is optional */}
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="product/[id]" options={{ title: t('nav.product') }} />
+              <Stack.Screen name="thank-you" options={{ title: t('thanks.navTitle') }} />
+
               {/* Only for signed-in users */}
               <Stack.Protected guard={isAuthed} redirectTo="login">
-                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                <Stack.Screen name="details/[id]" options={{ title: t('nav.details') }} />
                 <Stack.Screen name="edit-profile" options={{ title: t('nav.editProfile') }} />
-                {/* Role-based routes (permissions: src/config/access.ts) */}
-                <Stack.Protected guard={can('items.manage')} redirectTo="(tabs)">
-                  <Stack.Screen name="items/new" options={{ title: t('nav.newItem') }} />
-                  <Stack.Screen name="items/[id]/edit" options={{ title: t('nav.editItem') }} />
-                </Stack.Protected>
               </Stack.Protected>
 
               {/* Only for guests */}
               <Stack.Protected guard={!isAuthed} redirectTo="(tabs)">
-                <Stack.Screen name="login" options={{ headerShown: false }} />
+                <Stack.Screen name="login" options={{ title: t('nav.login') }} />
                 <Stack.Screen name="register" options={{ title: t('nav.register') }} />
                 <Stack.Screen name="forgot-password" options={{ title: t('nav.forgotPassword') }} />
               </Stack.Protected>

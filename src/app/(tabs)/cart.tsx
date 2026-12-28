@@ -1,127 +1,91 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { Button, Card, Divider, Text } from 'react-native-paper';
+import { Button, Divider, Text } from 'react-native-paper';
 
-import { CartLineRow } from '@/components/items';
-import { FadeInView } from '@/components/motion';
-import { useToast } from '@/components/toast';
+import { CartLineRow, CartUpgrade } from '@/components/products';
 import { EmptyState, Screen } from '@/components/ui';
-import { Spacing } from '@/constants/theme';
-import { cartSubtotal } from '@/data/cart';
-import { useAppStore } from '@/data/store';
+import { Radius, Spacing } from '@/constants/theme';
+import { useCart } from '@/hooks/use-cart';
 import { useResponsive } from '@/hooks/use-responsive';
 import { useTheme } from '@/hooks/use-theme';
 import { formatMoney } from '@/lib/format';
 
-/** CART: TEMPLATE PAGE. Persisted lines with quantity steppers, summary and checkout. */
+/** CART: saved on the device and checked against live price and stock every time it opens. */
 export default function CartScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { isWide } = useResponsive();
-  const toast = useToast();
-  const { cart, cartCount, clearCart } = useAppStore();
-  const subtotal = cartSubtotal(cart);
+  const { lines, count, subtotal, placeOrder } = useCart();
 
-  if (!cart.length)
+  if (!lines.length)
     return (
       <EmptyState
         icon="cart-outline"
         title={t('cart.empty')}
         message={t('cart.emptyMessage')}
-        actionLabel={t('cart.browse')}
-        onAction={() => router.navigate('/explore')}
+        actionLabel={t('product.seeCatalog')}
+        onAction={() => router.navigate('/')}
       />
     );
 
-  const checkout = (
-    <Button
-      mode="contained"
-      icon="lock-outline"
-      contentStyle={styles.cta}
-      onPress={() => {
-        clearCart();
-        toast(t('cart.checkoutDone'));
-      }}>
-      {`${t('cart.checkout')} · ${formatMoney(subtotal)}`}
-    </Button>
-  );
-
   const summary = (
-    <Card mode="elevated">
-      <Card.Content style={styles.summary}>
-        <Text variant="titleMedium" style={styles.bold}>
-          {t('cart.summary')}
+    <View style={styles.summary}>
+      <View style={styles.row}>
+        <Text variant="titleMedium">{t('cart.subtotal')}</Text>
+        <Text variant="titleLarge" style={styles.total} accessibilityLiveRegion="polite">
+          {formatMoney(subtotal)}
         </Text>
-        <Row label={t('cart.items', { count: cartCount })} value={formatMoney(subtotal)} />
-        <Row label={t('cart.shipping')} value={t('cart.free')} valueColor={colors.success} />
-        <Divider />
-        <Row label={t('cart.total')} value={formatMoney(subtotal)} strong />
-        {isWide ? checkout : null}
-      </Card.Content>
-    </Card>
+      </View>
+      <Text variant="bodySmall" style={{ color: colors.textSecondary }}>
+        {`${t('cart.subtotalNote')} ${t('cart.demoNote')}`}
+      </Text>
+      <Button
+        mode="contained"
+        disabled={!count}
+        contentStyle={styles.cta}
+        onPress={() => {
+          placeOrder(lines.filter((l) => l.qty > 0));
+          router.push('/thank-you');
+        }}>
+        {t('cart.checkout')}
+      </Button>
+    </View>
   );
 
   return (
-    <Screen width="wide" footer={isWide ? undefined : checkout}>
+    <Screen width="wide" footer={isWide ? undefined : summary}>
       <View style={[styles.layout, isWide && styles.layoutWide]}>
-        <Card mode="elevated" style={isWide && styles.lines}>
-          <Card.Content>
-            <View style={styles.linesHeader}>
-              <Text variant="titleMedium" style={styles.bold}>
-                {t('cart.items', { count: cartCount })}
-              </Text>
-              <Button compact icon="delete-sweep-outline" textColor={colors.danger} onPress={clearCart}>
-                {t('cart.clear')}
-              </Button>
-            </View>
-            {cart.map((line, i) => (
-              <FadeInView key={line.id} index={i}>
+        <View style={[styles.main, isWide && styles.mainWide]}>
+          <View style={[styles.box, { backgroundColor: colors.surface }]}>
+            <Text variant="titleMedium" style={styles.count} accessibilityRole="header">
+              {t('cart.items', { count })}
+            </Text>
+            {lines.map((line, i) => (
+              <View key={line.id}>
                 {i > 0 ? <Divider /> : null}
                 <CartLineRow line={line} />
-              </FadeInView>
+              </View>
             ))}
-          </Card.Content>
-        </Card>
-        <View style={isWide && styles.side}>{summary}</View>
+          </View>
+          <CartUpgrade />
+        </View>
+        {isWide ? <View style={[styles.box, styles.side, { backgroundColor: colors.surface }]}>{summary}</View> : null}
       </View>
     </Screen>
-  );
-}
-
-function Row({
-  label,
-  value,
-  valueColor,
-  strong,
-}: {
-  label: string;
-  value: string;
-  valueColor?: string;
-  strong?: boolean;
-}) {
-  return (
-    <View style={styles.row}>
-      <Text variant={strong ? 'titleMedium' : 'bodyMedium'} style={strong && styles.bold}>
-        {label}
-      </Text>
-      <Text
-        variant={strong ? 'titleMedium' : 'bodyMedium'}
-        style={[strong && styles.bold, valueColor ? { color: valueColor } : null]}>
-        {value}
-      </Text>
-    </View>
   );
 }
 
 const styles = StyleSheet.create({
   layout: { gap: Spacing.lg },
   layoutWide: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.xl },
-  lines: { flex: 2 },
-  side: { flex: 1 },
-  linesHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  summary: { gap: Spacing.md },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  bold: { fontWeight: '700' },
-  cta: { paddingVertical: Spacing.xs },
+  main: { gap: Spacing.lg },
+  mainWide: { flex: 2 },
+  side: { flex: 1, paddingVertical: Spacing.lg },
+  box: { borderRadius: Radius.lg, paddingHorizontal: Spacing.lg },
+  count: { fontWeight: '700', paddingTop: Spacing.lg },
+  summary: { gap: Spacing.sm },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  total: { fontWeight: '700', fontVariant: ['tabular-nums'] },
+  cta: { height: 48 },
 });
