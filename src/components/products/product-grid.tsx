@@ -10,21 +10,32 @@ import { useTheme } from '@/hooks/use-theme';
 import { ProductCard } from './product-card';
 
 /** Two columns on phones: comparing drives side by side beats one big photo per screen. */
-function useProductColumns() {
+function useProductColumns(dense = false) {
   const { width } = useResponsive();
+  if (dense) return width < 640 ? 2 : width < 1024 ? 4 : 6;
   return width < 640 ? 2 : width < 1024 ? 3 : 4;
 }
 
 type Props = Omit<FlatListProps<Product>, 'renderItem' | 'numColumns' | 'data'> & {
   products: Product[];
   header?: ReactElement;
+  /** Smaller cards on wide screens, to compare many products at once */
+  dense?: boolean;
+  /** Default: the store card */
+  renderProduct?: (product: Product) => ReactElement;
 };
 
 /** Virtualized product grid: only the rows near the screen are mounted, whatever the catalog size. */
-export function ProductGrid({ products, header, ...rest }: Props) {
+export function ProductGrid({
+  products,
+  header,
+  dense,
+  renderProduct = (product) => <ProductCard product={product} />,
+  ...rest
+}: Props) {
   const { colors } = useTheme();
   const { gutter } = useResponsive();
-  const columns = useProductColumns();
+  const columns = useProductColumns(dense);
   return (
     <FlatList
       key={columns} // FlatList can't change numColumns on the fly
@@ -32,14 +43,12 @@ export function ProductGrid({ products, header, ...rest }: Props) {
       numColumns={columns}
       keyExtractor={(product) => product.id}
       renderItem={({ item }) => (
-        <View style={[styles.cell, { width: `${100 / columns}%` }]}>
-          <ProductCard product={item} />
-        </View>
+        <View style={[styles.cell, { width: `${100 / columns}%` }]}>{renderProduct(item)}</View>
       )}
       ListHeaderComponent={header}
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={[styles.content, { paddingHorizontal: gutter - HALF_GAP }]}
-      initialNumToRender={8}
+      initialNumToRender={columns * 3}
       maxToRenderPerBatch={8}
       windowSize={7}
       keyboardShouldPersistTaps="handled"

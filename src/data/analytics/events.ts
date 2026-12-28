@@ -58,3 +58,21 @@ export function eventGroup({ type }: AnalyticsEvent): EventGroup {
   if (type === 'cart_updated' || type === 'order_placed') return 'orders';
   return type === 'offer_shown' || type === 'offer_opened' || type === 'offer_accepted' ? 'offers' : 'products';
 }
+
+/** Every product an event talks about, to filter the activity by product. */
+export function eventProducts(event: AnalyticsEvent): ProductRef[] {
+  switch (event.type) {
+    case 'cart_updated':
+    case 'order_placed':
+      return event.lines;
+    case 'offer_shown':
+    case 'offer_opened':
+    case 'offer_accepted':
+      return [
+        { productId: event.fromProductId, productName: event.fromProductName },
+        { productId: event.toProductId, productName: event.toProductName },
+      ];
+    default:
+      return [event];
+  }
+}

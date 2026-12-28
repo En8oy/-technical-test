@@ -13,6 +13,14 @@ export type ProductStats = {
   /** Units bought */
   sold: number;
 };
+export const emptyProductStats = (productId: string, name: string): ProductStats => ({
+  productId,
+  name,
+  clicks: 0,
+  views: 0,
+  seconds: 0,
+  sold: 0,
+});
 export type OfferStats = OfferRef & { key: string; shown: number; opened: number; accepted: number };
 export type AbandonedCart = { id: string; at: number; units: number; total: number; lines: LineRef[] };
 
@@ -37,7 +45,7 @@ export function computeStats(events: StoredEvent[], now: number): Stats {
   const offers = new Map<string, OfferStats>();
   const visitors = new Map<string, StoredEvent[]>();
   const product = (productId: string, name: string) => {
-    const found = products.get(productId) ?? { productId, name, clicks: 0, views: 0, seconds: 0, sold: 0 };
+    const found = products.get(productId) ?? emptyProductStats(productId, name);
     products.set(productId, found);
     return found;
   };
