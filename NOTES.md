@@ -36,7 +36,8 @@ How this app was built with AI: what was asked, what was decided, and what had t
 - **Must have:** catalog, search, filters, sorting, detail, persistent cart that respects the stock, clear loading / empty / error states.
 - **Added:** upsell and downsell, thank-you page, shareable product links (the optional extra).
 - **Also added:** card payment with Stripe in test mode. No real money moves, and the demo order still works without it.
-- **Left out:** real charges, addresses, shipment tracking and real accounts. The store says that it is a demo before and after ordering.
+- **Left out:** real charges, addresses and real accounts. The store says that it is a demo before and after ordering.
+- **Discarded for this delivery:** package tracking for signed-in customers (packing, shipped, completed). It would make following an order more intuitive, but there is no backend to provide the real status. It is a next step once there is one.
 
 ### What the data said before designing
 
@@ -67,6 +68,12 @@ How this app was built with AI: what was asked, what was decided, and what had t
 | Pay on Stripe's own page, through one server function | A card form inside the app, or a second payment gateway | Card data never touches this app. The function takes prices and stock from the catalog, not from the browser, and only accepts Stripe test keys. One gateway is enough to show the flow |
 | Offer the store as an installable PWA (support already came with the skeleton) | — | Reviewers can open the URL, install it and see how it would look and work as an app |
 | "Install app" button in the header, with steps for iPhone, Android and computer | A landing page to install the app and show seasonal offers (Buen Fin, Christmas, end of year, January) | This is an app, and customers should get to the products faster. Seasonal marketing fits better as a small banner |
+| Demo sign-in buttons for customer and admin on the same sign-in screen | Separate sign-in screens for customers and admins, without demo buttons | This is a technical test, not a public product: reviewers can get into both roles with one tap. In a real product I would remove the buttons and separate the two sign-ins |
+| Keep terms and conditions and privacy pages (they came with the skeleton; the privacy text was updated for the analytics) | — | Any online business needs them to pass validations |
+| Stripe as the payment gateway. The cart goes to Stripe, Stripe validates the payment, and the app confirms the result before confirming the order | — | It is well documented and quick to implement, which mattered with the time left. Stripe's test cards show different results, such as an approved payment, a declined one or an expired card |
+| Appearance (system, light, dark) and language (Spanish, English) settings in the account screen (they came with the skeleton) | — | Any app should have them, and the settings screen leaves room to grow |
+| Validate and type the data the app receives from the API with Zod | — | Good practice: wrong data is caught when it arrives, and the types come from the same schema. An invalid product is skipped and logged instead of breaking the catalog |
+| Cart in React Context, saved on the device | — | Every screen shares the same cart without another state library, and it survives closing the page |
 
 ### Corrections to AI output
 
@@ -89,7 +96,7 @@ How this app was built with AI: what was asked, what was decided, and what had t
 
 ### Verification
 
-- 120 automated tests: search, stock limits, cart changes, recommendations, payments, partial API failures and out-of-order responses.
+- 121 automated tests: search, stock limits, cart changes, recommendations, payments, partial API failures and out-of-order responses.
 - Whole purchase flow in emulated phone size, plus tablet and desktop, light and dark. Not tested on a physical phone or as a native build.
 - Scrolling through the catalog (desktop computer, development build): 16.6 ms median frame, 24.5 ms at the 95th percentile, at most 51 cards mounted.
 - A complete payment on Stripe's test page with card 4242 4242 4242 4242: the order was confirmed with Stripe and the cart was emptied.
@@ -104,6 +111,10 @@ How this app was built with AI: what was asked, what was decided, and what had t
 - An order is created when the shopper returns from Stripe. If they close the tab first, the payment exists in Stripe but not in the app: a real store needs Stripe's webhooks.
 - The catalog is not stored for offline use; only the cart is.
 - With thousands of products, search and filters should move to the API.
+- **Cart on another device (not implemented for lack of time):** let shoppers continue their cart on another computer. The first idea was to recognize them by the custom events and the IP address. An IP can be shared by many people, so signing in and saving the cart on a server is safer.
+- **Time zone (not implemented for lack of time):** orders may come from outside Mexico, so the settings would keep the store's default time zone and the shopper's own.
+- **Currency (not implemented for lack of time):** an online store that sells abroad needs prices in the shopper's currency. Prices are only in Mexican pesos today.
+- **Notifications (not implemented):** a basic feature that belongs in the same settings screen.
 - Larger product photos use a URL pattern the API doesn't document. If one fails, the app uses the photo the API gives.
 
 ## Shopper analytics (built in a separate branch)
@@ -119,7 +130,21 @@ How this app was built with AI: what was asked, what was decided, and what had t
 - **Separate admin area:** the first version showed the admin the same navigation as a shopper, with Catalog and Cart. Now the admin has its own tabs (Stats, Products, Events, Account), and store routes send the admin to `/admin`. Products is read-only because the catalog API can't be edited.
 - **Metrics per product:** the first admin area only had general events. Products is now the store catalog (same search and filters) with metrics on each card. Opening one shows its own numbers, funnel, offers, abandoned carts and activity. Events can be filtered by product. Why: anyone who wants specific events, such as purchases, can pick the product and see its results right there.
 - **Brand colors:** blue `#0231CC` and lime `#BAFC00`, chosen by the user. Lime on white has a contrast of 1.2, so it is only used behind dark text (offer tags) or on the blue (logo). Dark mode uses a lighter blue because the exact one can't be read on black. A test checks the contrast of both palettes.
-- **Order feedback:** confetti (`canvas-confetti`) and a chime (`expo-audio`) when the order is placed, so the shopper knows it worked. They run in the button press, not when the page opens, so reloading doesn't repeat them. No confetti with "reduce motion", and native apps only get the sound. The chime was generated with ffmpeg, so it needs no license.
+- **Order feedback:** confetti (`canvas-confetti`) and a chime (`expo-audio`) when the order is placed, so the shopper knows it worked. It also works as a thank-you from the company: a small emotional reward that makes buying feel good. They run in the button press, not when the page opens, so reloading doesn't repeat them. No confetti with "reduce motion", and native apps only get the sound. The chime was generated with ffmpeg, so it needs no license.
 - **Cart count:** the header and the cart counted units, so five of the same drive looked like five products. They now count different products. The units show in the quantity of each line, and on the product page as a text instead of a number in "Go to cart".
 - **Signing out goes to the catalog:** it used to leave the customer on the account page. The three sign-out buttons share `useSignOut`.
 - **Renamed from Voltio to Cyberpuerta:** the user asked for the name of the company the test is for. This replaces the "own brand" decision above. To keep it from looking official, it doesn't use their logo, the header says "Demo", and the sign-in screens, the legal texts and the link preview say it is a technical test.
+
+## State, storage and validation
+
+**Cart**
+- **In memory:** React Context + `useState` (`src/data/store.tsx`) shares the cart with every screen. The state is small, so Redux or Zustand would add little.
+- **Saved on the device:** AsyncStorage (`src/lib/storage.ts`), which is `localStorage` on the web and the phone's storage in native apps. The catalog API is read-only and buying needs no sign-in, so there is no server cart.
+- **Checked when shown:** `useCart` compares the saved lines with the live catalog and tells the shopper when price or stock changed.
+- **Limits:** the cart stays in one browser and isn't tied to the account. A real store would keep it on a server and check price and stock again at payment.
+
+**Types and Zod**
+- **Zod where outside data comes in,** because it has to be checked while the app runs: API responses (an invalid product is skipped, the rest still loads), forms (with react-hook-form) and environment variables.
+- **Form types are inferred** from the schemas with `z.infer`, so they aren't written twice.
+- **TypeScript only** for data the app creates itself: the parsed `Product`, the cart, orders and analytics events.
+- **Known gap:** data read from the device storage isn't validated with Zod. Broken JSON falls back to the initial value, but a wrong shape would be accepted. Next step: validate it when it is read.
