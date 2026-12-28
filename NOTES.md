@@ -48,32 +48,56 @@ How this app was built with AI: what was asked, what was decided, and what had t
 
 ### Decisions
 
+Most important first: from the architecture to the brand.
+
+#### 1. Architecture and data
+
 | Decision | Alternatives | Why |
 |---|---|---|
 | Load the full catalog in 3 parallel requests and search in memory | Infinite scroll against the API | Search and filters must cover all 247 products, and the API can't do it. The first 100 show without waiting for the rest |
-| Virtualized grid | Render everything | Only the cards near the screen are mounted |
-| 2 columns on phones | 1 large card per row | Drives are chosen by comparing them |
-| 960 GB and 1 TB share one filter | One filter per exact value (16) | They are the same choice for a shopper |
-| "Recommended" weighs rating by number of reviews | Sort by average | One 5.0 review should not beat a 4.8 with 300 |
-| Cart keeps a snapshot but shows live price and stock | Trust the saved cart | Price and stock can change between visits; the cart says what changed |
-| Recommendations only if they fit the same slot | "Similar price" | A cheaper drive that can't be installed is no help |
-| No sign-in needed | Skeleton's login wall | Reviewers and shoppers must get in directly |
-| Cyberpuerta's name and logo, with a "Demo" tag and a "not the official site" notice (it started as an own brand, Voltio) | Keep an own brand | The user chose the brand of the company the test is for. The tag and the notice keep it from passing as the official site. The app icon is still our own |
-| Do the tracking with a marketing event detector that captures custom events, such as time spent on each product and how many people viewed a product | A tracking structure backed by our own database model | There is no database model available. The events give administrators and management the data to decide what to do with each product, for example restocking more or less depending on demand. |
-| Use a top header for navigation | A sidebar | There are few options and the challenge doesn't require more filters. If products had tags, more filters, more categories or sections, a sidebar would be the better choice. |
-| Sales funnel: product list, cart, upsell, downsell when it applies, and a thank-you page | — | Maximize sales: customers often don't know about offers or related products, and a relevant offer during the purchase is more likely to be accepted |
-| Quick filters on the product list | — | The API offers practically only SSDs, so customers need a fast way to narrow down what they want |
-| Add to the cart and set the quantity directly on each product card, without leaving the list | — | UX: customers can keep browsing and see more products |
-| Product page: choose the quantity, add, then "Go to cart" | Adding jumps straight to the cart | Shoppers stay next to the upgrade and the cheaper option. What is already in the cart counts against the stock, and the page says when the maximum is reached |
-| Stripe as the payment gateway, on Stripe's own page and through one server function | A card form inside the app, or a second gateway | It is well documented and quick to implement, which mattered with the time left, and its test cards show different results (approved, declined, expired). Card data never touches this app. The function takes prices and stock from the catalog, not from the browser, only accepts test keys, and confirms the payment with Stripe before the order is confirmed |
-| Lazy loading for the product photos | Converting them to a lighter format such as AVIF | The photos come from the API's server, so converting them is not this app's job. They load as they get close to the screen (`expo-image` does it by default on web) |
-| Offer the store as an installable PWA (support already came with the skeleton) | — | Reviewers can open the URL, install it and see how it would look and work as an app |
-| "Install app" button in the header, with steps for iPhone, Android and computer | A landing page to install the app and show seasonal offers (Buen Fin, Christmas, end of year, January) | This is an app, and customers should get to the products faster. Seasonal marketing fits better as a small banner |
-| Demo sign-in buttons for customer and admin on the same sign-in screen | Separate sign-in screens for customers and admins, without demo buttons | This is a technical test, not a public product: reviewers can get into both roles with one tap. In a real product I would remove the buttons and separate the two sign-ins |
-| Keep terms and conditions and privacy pages (they came with the skeleton; the privacy text was updated for the analytics) | — | Any online business needs them to pass validations |
-| Appearance (system, light, dark) and language (Spanish, English) settings in the account screen (they came with the skeleton) | — | Any app should have them, and the settings screen leaves room to grow |
 | Validate and type the data the app receives from the API with Zod | — | Good practice: wrong data is caught when it arrives, and the types come from the same schema. An invalid product is skipped and logged instead of breaking the catalog |
 | Cart in React Context, saved on the device | — | Every screen shares the same cart without another state library, and it survives closing the page |
+| Cart keeps a snapshot but shows live price and stock | Trust the saved cart | Price and stock can change between visits; the cart says what changed |
+| Virtualized grid | Render everything | Only the cards near the screen are mounted |
+| Lazy loading for the product photos | Converting them to a lighter format such as AVIF | The photos come from the API's server, so converting them is not this app's job. They load as they get close to the screen (`expo-image` does it by default on web) |
+
+#### 2. Payments, sales and tracking
+
+| Decision | Alternatives | Why |
+|---|---|---|
+| Stripe as the payment gateway, on Stripe's own page and through one server function | A card form inside the app, or a second gateway | It is well documented and quick to implement, which mattered with the time left, and its test cards show different results (approved, declined, expired). Card data never touches this app. The function takes prices and stock from the catalog, not from the browser, only accepts test keys, and confirms the payment with Stripe before the order is confirmed |
+| Sales funnel: product list, cart, upsell, downsell when it applies, and a thank-you page | — | Maximize sales: customers often don't know about offers or related products, and a relevant offer during the purchase is more likely to be accepted |
+| Recommendations only if they fit the same slot | "Similar price" | A cheaper drive that can't be installed is no help |
+| Do the tracking with a marketing event detector that captures custom events, such as time spent on each product and how many people viewed a product | A tracking structure backed by our own database model | There is no database model available. The events give administrators and management the data to decide what to do with each product, for example restocking more or less depending on demand. |
+
+#### 3. Access and distribution
+
+| Decision | Alternatives | Why |
+|---|---|---|
+| No sign-in needed | Skeleton's login wall | Reviewers and shoppers must get in directly |
+| Demo sign-in buttons for customer and admin on the same sign-in screen | Separate sign-in screens for customers and admins, without demo buttons | This is a technical test, not a public product: reviewers can get into both roles with one tap. In a real product I would remove the buttons and separate the two sign-ins |
+| Offer the store as an installable PWA (support already came with the skeleton) | — | Reviewers can open the URL, install it and see how it would look and work as an app |
+| "Install app" button in the header, with steps for iPhone, Android and computer | A landing page to install the app and show seasonal offers (Buen Fin, Christmas, end of year, January) | This is an app, and customers should get to the products faster. Seasonal marketing fits better as a small banner |
+| Keep terms and conditions and privacy pages (they came with the skeleton; the privacy text was updated for the analytics) | — | Any online business needs them to pass validations |
+
+#### 4. Shopping experience
+
+| Decision | Alternatives | Why |
+|---|---|---|
+| Quick filters on the product list | — | The API offers practically only SSDs, so customers need a fast way to narrow down what they want |
+| 960 GB and 1 TB share one filter | One filter per exact value (16) | They are the same choice for a shopper |
+| "Recommended" weighs rating by number of reviews | Sort by average | One 5.0 review should not beat a 4.8 with 300 |
+| Add to the cart and set the quantity directly on each product card, without leaving the list | — | UX: customers can keep browsing and see more products |
+| Product page: choose the quantity, add, then "Go to cart" | Adding jumps straight to the cart | Shoppers stay next to the upgrade and the cheaper option. What is already in the cart counts against the stock, and the page says when the maximum is reached |
+| 2 columns on phones | 1 large card per row | Drives are chosen by comparing them |
+| Use a top header for navigation | A sidebar | There are few options and the challenge doesn't require more filters. If products had tags, more filters, more categories or sections, a sidebar would be the better choice. |
+| Appearance (system, light, dark) and language (Spanish, English) settings in the account screen (they came with the skeleton) | — | Any app should have them, and the settings screen leaves room to grow |
+
+#### 5. Brand
+
+| Decision | Alternatives | Why |
+|---|---|---|
+| Cyberpuerta's name and logo, with a "Demo" tag and a "not the official site" notice (it started as an own brand, Voltio) | Keep an own brand | The user chose the brand of the company the test is for. The tag and the notice keep it from passing as the official site. |
 
 ### Corrections to AI output
 
