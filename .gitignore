@@ -47,3 +47,6 @@ example
 public/manifest.webmanifest
 public/icons/
 public/og-image.png
+
+# Worktrees of parallel Claude sessions
+.claude/worktrees/
