@@ -6,17 +6,20 @@ import { StyleSheet, View } from 'react-native';
 import { IconButton, Text } from 'react-native-paper';
 
 import { Spacing } from '@/constants/theme';
+import { isAdmin } from '@/data/auth';
+import { useAppStore } from '@/data/store';
 import { useCart } from '@/hooks/use-cart';
 import { ContentWidth, useResponsive } from '@/hooks/use-responsive';
 import { useTheme } from '@/hooks/use-theme';
 
+import { ADMIN_TABS } from '../admin-tabs';
 import { useHeaderPalette } from '../palette';
 import { TopBar } from './app-top-bar';
 import type { TopTab } from './top-tabs';
 
 /**
- * Header of the screens outside the tabs (product, sign in, stats…) on tablet/desktop: the store navigation
- * stays in place, with a row below to go back and the actions of the screen.
+ * Header of the screens outside the tabs (product, sign in, stats…) on tablet/desktop: the navigation of the
+ * store (or the admin area) stays in place, with a row below to go back and the actions of the screen.
  */
 export function StackTopBar({ title, actions }: { title?: string; actions?: ReactNode }) {
   const { t } = useTranslation();
@@ -24,6 +27,7 @@ export function StackTopBar({ title, actions }: { title?: string; actions?: Reac
   const palette = useHeaderPalette();
   const { gutter, isDesktop } = useResponsive();
   const { count } = useCart();
+  const admin = isAdmin(useAppStore().user);
 
   const tab = (
     href: Href,
@@ -41,11 +45,15 @@ export function StackTopBar({ title, actions }: { title?: string; actions?: Reac
   return (
     <View style={{ backgroundColor: colors.background }}>
       <TopBar
-        tabs={[
-          tab('/', t('nav.catalog'), 'storefront-outline'),
-          tab('/cart', t('nav.cart'), 'cart-outline', count || undefined),
-          tab('/profile', t('nav.profile'), 'account-outline'),
-        ]}
+        tabs={
+          admin
+            ? ADMIN_TABS.map(({ href, labelKey, icon }) => tab(href, t(labelKey), icon))
+            : [
+                tab('/', t('nav.catalog'), 'storefront-outline'),
+                tab('/cart', t('nav.cart'), 'cart-outline', count || undefined),
+                tab('/profile', t('nav.profile'), 'account-outline'),
+              ]
+        }
         activeIndex={-1}
         compact={!isDesktop}
       />
@@ -54,7 +62,7 @@ export function StackTopBar({ title, actions }: { title?: string; actions?: Reac
           icon="arrow-left"
           style={styles.back}
           // Opened from a shared link there is nothing to go back to
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace(admin ? '/admin' : '/'))}
           accessibilityLabel={t('nav.back')}
         />
         <Text variant="titleMedium" numberOfLines={1} style={styles.title}>

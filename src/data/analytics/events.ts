@@ -50,3 +50,11 @@ export const orderEvent = (order: Order): AnalyticsEvent => ({
 });
 
 export const offerKey = (o: OfferRef) => [o.kind, o.fromProductId, o.toProductId].join(':');
+
+export const EVENT_GROUPS = ['products', 'offers', 'orders'] as const;
+export type EventGroup = (typeof EVENT_GROUPS)[number];
+
+export function eventGroup({ type }: AnalyticsEvent): EventGroup {
+  if (type === 'cart_updated' || type === 'order_placed') return 'orders';
+  return type === 'offer_shown' || type === 'offer_opened' || type === 'offer_accepted' ? 'offers' : 'products';
+}

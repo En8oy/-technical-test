@@ -11,7 +11,7 @@ import { env } from '@/config/env';
 import { Spacing } from '@/constants/theme';
 import { analytics } from '@/data/analytics';
 import { useResponsive } from '@/hooks/use-responsive';
-import { useShopperStats } from '@/hooks/use-shopper-stats';
+import { useShopperActivity } from '@/hooks/use-shopper-activity';
 import { useTheme } from '@/hooks/use-theme';
 import { errorMessage } from '@/lib/errors';
 import { formatMoney, formatNumber } from '@/lib/format';
@@ -24,11 +24,12 @@ export default function AdminScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { isWide } = useResponsive();
-  const { data: stats, error, reload } = useShopperStats();
+  const { data, error, reload } = useShopperActivity();
   const [confirmClear, setConfirmClear] = useState(false);
 
   if (error) return <ErrorState message={errorMessage(error)} onRetry={reload} />;
-  if (!stats) return <DetailSkeleton />;
+  if (!data) return <DetailSkeleton />;
+  const { stats } = data;
 
   const openPostHog = env.posthogKey ? (
     <Button mode="outlined" icon="open-in-new" onPress={() => Linking.openURL(postHogUrl)}>

@@ -4,27 +4,23 @@ import { SegmentedButtons, Text } from 'react-native-paper';
 
 import type { ProductStats as Stats } from '@/data/analytics';
 import { useCatalog } from '@/hooks/use-catalog';
-import { formatNumber } from '@/lib/format';
 
 import { BarRow } from './bar-row';
 import { Panel } from './panel';
+import { useProductSummary } from './use-product-summary';
 
 const LIMIT = 8;
 
 /** Which products attract shoppers and which ones they skip. */
 export function ProductStats({ products }: { products: Stats[] }) {
   const { t } = useTranslation();
+  const summary = useProductSummary();
   const { products: catalog, status } = useCatalog();
   const [order, setOrder] = useState<'most' | 'least'>('most');
   const top = Math.max(1, ...products.map((p) => p.views));
   const visible = (order === 'most' ? products : [...products].reverse()).slice(0, LIMIT);
   const viewed = new Set(products.filter((p) => p.views > 0).map((p) => p.productId));
   const neverViewed = catalog.filter((p) => !viewed.has(p.id)).length;
-
-  const time = (total: number) => {
-    const minutes = Math.floor(total / 60);
-    return minutes ? t('admin.minutes', { minutes, seconds: total % 60 }) : t('admin.seconds', { seconds: total });
-  };
 
   return (
     <Panel
@@ -45,11 +41,7 @@ export function ProductStats({ products }: { products: Stats[] }) {
           label={p.name}
           value={t('admin.views', { count: p.views })}
           ratio={p.views / top}
-          detail={t('admin.productDetail', {
-            clicks: formatNumber(p.clicks),
-            time: time(p.seconds),
-            sold: formatNumber(p.sold),
-          })}
+          detail={summary(p)}
         />
       ))}
     </Panel>

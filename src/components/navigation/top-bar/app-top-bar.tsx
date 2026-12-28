@@ -6,7 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Logo } from '@/components/logo';
 import { brand } from '@/config/brand';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
+import { isAdmin } from '@/data/auth';
 import { useAppStore } from '@/data/store';
 import { ContentWidth, useResponsive } from '@/hooks/use-responsive';
 import { useTheme } from '@/hooks/use-theme';
@@ -54,7 +55,7 @@ export function TopBar({ tabs, activeIndex, compact }: TopBarProps) {
   const { t } = useTranslation();
   const palette = useHeaderPalette();
   const { isDark } = useTheme();
-  const { setThemeMode } = useAppStore();
+  const { setThemeMode, user } = useAppStore();
   const { gutter } = useResponsive();
 
   return (
@@ -74,6 +75,13 @@ export function TopBar({ tabs, activeIndex, compact }: TopBarProps) {
               {brand.name}
             </Text>
           )}
+          {isAdmin(user) ? (
+            <Text
+              variant="labelMedium"
+              style={[styles.role, { color: palette.activeFg, borderColor: palette.activeFg }]}>
+              {t('admin.badge')}
+            </Text>
+          ) : null}
         </View>
         <View style={styles.tabs}>
           <TopTabs tabs={tabs} activeIndex={activeIndex} compact={compact} />
@@ -97,6 +105,7 @@ const styles = StyleSheet.create({
   inner: { width: '100%', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: Spacing.lg },
   brand: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   brandName: { fontWeight: '800' },
+  role: { borderWidth: 1, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: 2 },
   tabs: { flex: 1, alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'center' },
   actions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
 });
