@@ -18,10 +18,17 @@ function useProductColumns() {
 type Props = Omit<FlatListProps<Product>, 'renderItem' | 'numColumns' | 'data'> & {
   products: Product[];
   header?: ReactElement;
+  /** Default: the store card */
+  renderProduct?: (product: Product) => ReactElement;
 };
 
 /** Virtualized product grid: only the rows near the screen are mounted, whatever the catalog size. */
-export function ProductGrid({ products, header, ...rest }: Props) {
+export function ProductGrid({
+  products,
+  header,
+  renderProduct = (product) => <ProductCard product={product} />,
+  ...rest
+}: Props) {
   const { colors } = useTheme();
   const { gutter } = useResponsive();
   const columns = useProductColumns();
@@ -32,9 +39,7 @@ export function ProductGrid({ products, header, ...rest }: Props) {
       numColumns={columns}
       keyExtractor={(product) => product.id}
       renderItem={({ item }) => (
-        <View style={[styles.cell, { width: `${100 / columns}%` }]}>
-          <ProductCard product={item} />
-        </View>
+        <View style={[styles.cell, { width: `${100 / columns}%` }]}>{renderProduct(item)}</View>
       )}
       ListHeaderComponent={header}
       style={{ backgroundColor: colors.background }}

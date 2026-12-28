@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SegmentedButtons, Text } from 'react-native-paper';
 
+import { PressableScale } from '@/components/motion';
 import type { ProductStats as Stats } from '@/data/analytics';
 import { useCatalog } from '@/hooks/use-catalog';
 
+import { openProductReport } from './admin-product-card';
 import { BarRow } from './bar-row';
 import { Panel } from './panel';
 import { useProductSummary } from './use-product-summary';
@@ -36,13 +38,19 @@ export function ProductStats({ products }: { products: Stats[] }) {
       />
       {visible.length ? null : <Text variant="bodyMedium">{t('admin.productsEmpty')}</Text>}
       {visible.map((p) => (
-        <BarRow
+        <PressableScale
           key={p.productId}
-          label={p.name}
-          value={t('admin.views', { count: p.views })}
-          ratio={p.views / top}
-          detail={summary(p)}
-        />
+          hoverScale={1}
+          onPress={() => openProductReport(p.productId)}
+          accessibilityRole="link"
+          accessibilityLabel={p.name}>
+          <BarRow
+            label={p.name}
+            value={t('admin.views', { count: p.views })}
+            ratio={p.views / top}
+            detail={summary(p)}
+          />
+        </PressableScale>
       ))}
     </Panel>
   );

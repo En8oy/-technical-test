@@ -1,63 +1,77 @@
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, StyleSheet, View } from 'react-native';
-import { Searchbar, SegmentedButtons, Text } from 'react-native-paper';
+import { StyleSheet, View } from 'react-native';
+import { Text } from 'react-native-paper';
 
-import { ProductRow } from '@/components/analytics';
-import { EmptyState, ErrorState, LoadingState } from '@/components/ui';
+import { AdminProductCard } from '@/components/analytics';
+import { CatalogToolbar, ProductGrid, ProductGridSkeleton } from '@/components/products';
+import { EmptyState, ErrorState } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { PRODUCT_ORDERS, rankProducts, type ProductOrder } from '@/data/analytics';
-import { NO_FILTERS, queryProducts } from '@/data/product-query';
+import { NO_FILTERS, queryProducts, type ProductQuery } from '@/data/product-query';
 import { useCatalog } from '@/hooks/use-catalog';
-import { ContentWidth, useResponsive } from '@/hooks/use-responsive';
 import { useShopperActivity } from '@/hooks/use-shopper-activity';
 import { useTheme } from '@/hooks/use-theme';
 import { errorMessage } from '@/lib/errors';
 
-/** ADMIN PRODUCTS: the whole catalog with its stock and shopper interest. Read-only: the API can't be edited. */
+const INITIAL_QUERY: ProductQuery = { search: '', filters: NO_FILTERS, sort: 'recommended' };
+
+/** ADMIN PRODUCTS: the store catalog with metrics. Read-only, because the catalog API can't be edited. */
 export default function AdminProductsScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { gutter } = useResponsive();
   const { products, status, error, reload } = useCatalog();
   const { data } = useShopperActivity();
-  const [search, setSearch] = useState('');
+  const [query, setQuery] = useState(INITIAL_QUERY);
   const [order, setOrder] = useState<ProductOrder>('mostViewed');
-  const deferredSearch = useDeferredValue(search);
+  const deferredQuery = useDeferredValue(query);
 
   if (status === 'error') return <ErrorState message={errorMessage(error)} onRetry={() => reload()} />;
-  if (status === 'loading') return <LoadingState />;
 
-  const found = queryProducts(products, { search: deferredSearch, filters: NO_FILTERS, sort: 'recommended' });
-  const rows = rankProducts(found, data?.stats.products ?? [], order);
+  const rows = rankProducts(queryProducts(products, deferredQuery), data?.stats.products ?? [], order);
+  const statsById = new Map(rows.map((row) => [row.product.id, row.stats]));
 
   return (
-    <FlatList
-      data={rows}
-      keyExtractor={(row) => row.product.id}
-      renderItem={({ item }) => <ProductRow {...item} />}
-      style={{ backgroundColor: colors.background }}
-      contentContainerStyle={[styles.content, { padding: gutter }]}
-      keyboardShouldPersistTaps="handled"
-      ListHeaderComponent={
-        <View style={styles.header}>
-          <Searchbar value={search} onChangeText={setSearch} placeholder={t('catalog.searchPlaceholder')} />
-          <SegmentedButtons
-            value={order}
-            onValueChange={(value) => setOrder(value as ProductOrder)}
-            buttons={PRODUCT_ORDERS.map((value) => ({ value, label: t(`admin.${value}`) }))}
-          />
-          <Text variant="bodySmall" style={{ color: colors.textSecondary }}>
-            {`${t('catalog.results', { count: rows.length })}. ${t('admin.localNote')}`}
-          </Text>
-        </View>
-      }
-      ListEmptyComponent={<EmptyState icon="magnify-close" title={t('common.noResults')} />}
-    />
+    <View style={[styles.flex, { backgroundColor: colors.background }]}>
+      <CatalogToolbar
+        products={products}
+        query={query}
+        resultCount={rows.length}
+        onChange={(patch) => setQuery((q) => ({ ...q, ...patch }))}
+        sorting={{
+          value: order,
+          options: PRODUCT_ORDERS.map((value) => ({ value, label: t(`admin.orders.${value}`) })),
+          onChange: (value) => setOrder(value as ProductOrder),
+        }}
+      />
+      {status === 'loading' ? (
+        <ProductGridSkeleton />
+      ) : (
+        <ProductGrid
+          key={JSON.stringify([deferredQuery, order])} // a new search starts from the top
+          products={rows.map((row) => row.product)}
+          renderProduct={(product) => <AdminProductCard product={product} stats={statsById.get(product.id)!} />}
+          header={
+            <Text variant="bodySmall" style={[styles.note, { color: colors.textSecondary }]}>
+              {`${t('catalog.results', { count: rows.length })}. ${t('admin.localNote')}`}
+            </Text>
+          }
+          ListEmptyComponent={
+            <EmptyState
+              icon="magnify-close"
+              title={t('common.noResults')}
+              message={t('catalog.noResultsMessage')}
+              actionLabel={t('catalog.clearFilters')}
+              onAction={() => setQuery(INITIAL_QUERY)}
+            />
+          }
+        />
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { width: '100%', maxWidth: ContentWidth.medium, alignSelf: 'center', gap: Spacing.sm, flexGrow: 1 },
-  header: { gap: Spacing.md, paddingBottom: Spacing.xs },
+  flex: { flex: 1 },
+  note: { paddingHorizontal: Spacing.xs, paddingVertical: Spacing.sm },
 });

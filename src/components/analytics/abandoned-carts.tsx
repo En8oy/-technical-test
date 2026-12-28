@@ -12,11 +12,18 @@ import { Panel } from './panel';
 const LIMIT = 5;
 
 /** What shoppers wanted but didn't order. */
-export function AbandonedCarts({ carts, recovered }: { carts: AbandonedCart[]; recovered: number }) {
+export function AbandonedCarts({ carts, recovered }: { carts: AbandonedCart[]; recovered?: number }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   return (
-    <Panel title={t('admin.abandonedTitle')} note={t('admin.abandonedNote', { count: recovered })}>
+    <Panel
+      title={t('admin.abandonedTitle')}
+      note={[
+        t('admin.abandonedNote'),
+        recovered === undefined ? '' : t('admin.abandonedRecovered', { count: recovered }),
+      ]
+        .filter(Boolean)
+        .join(' ')}>
       {carts.length ? null : <Text variant="bodyMedium">{t('admin.abandonedEmpty')}</Text>}
       {carts.slice(0, LIMIT).map((cart) => (
         <View key={cart.id} style={styles.cart}>

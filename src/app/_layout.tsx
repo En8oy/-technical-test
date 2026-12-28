@@ -104,6 +104,7 @@ function Shell() {
               {/* Stats, products and events */}
               <Stack.Protected guard={admin} redirectTo="login">
                 <Stack.Screen name="admin" options={{ headerShown: false }} />
+                <Stack.Screen name="admin-product/[id]" options={{ title: t('nav.product') }} />
               </Stack.Protected>
 
               {/* Only for guests */}

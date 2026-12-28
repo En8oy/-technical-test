@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { Button, Text } from 'react-native-paper';
 
-import { AbandonedCarts, BarRow, OfferStats, Panel, ProductStats, StatTile } from '@/components/analytics';
+import { AbandonedCarts, BarRow, OfferStats, Panel, KpiGrid, ProductStats } from '@/components/analytics';
 import { DetailSkeleton } from '@/components/screen-skeletons';
 import { ConfirmDialog, EmptyState, ErrorState, Screen } from '@/components/ui';
 import { env } from '@/config/env';
@@ -67,13 +67,7 @@ export default function AdminScreen() {
   return (
     <Screen width="wide">
       {note}
-      <View style={styles.kpis}>
-        {kpis.map((kpi) => (
-          <View key={kpi.label} style={[styles.kpi, isWide && styles.kpiWide]}>
-            <StatTile {...kpi} />
-          </View>
-        ))}
-      </View>
+      <KpiGrid items={kpis} />
       <View style={[styles.columns, isWide && styles.columnsWide]}>
         <View style={[styles.column, isWide && styles.flex]}>
           <Panel title={t('admin.funnel')} note={t('admin.funnelNote')}>
@@ -86,7 +80,7 @@ export default function AdminScreen() {
               />
             ))}
           </Panel>
-          <OfferStats offers={stats.offers} />
+          <OfferStats title={t('admin.offers')} offers={stats.offers} />
         </View>
         <View style={[styles.column, isWide && styles.flex]}>
           <ProductStats products={stats.products} />
@@ -114,9 +108,6 @@ export default function AdminScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  kpis: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md },
-  kpi: { flexBasis: '46%', flexGrow: 1 },
-  kpiWide: { flexBasis: '22%' },
   columns: { gap: Spacing.lg },
   columnsWide: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.xl },
   column: { gap: Spacing.lg },

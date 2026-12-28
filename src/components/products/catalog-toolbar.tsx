@@ -5,27 +5,42 @@ import { Chip, Searchbar } from 'react-native-paper';
 
 import { Spacing } from '@/constants/theme';
 import type { Product } from '@/data/product';
-import { activeFilterCount, CAPACITY_TIERS, toggleFilter, type ProductQuery } from '@/data/product-query';
+import {
+  activeFilterCount,
+  CAPACITY_TIERS,
+  SORTS,
+  toggleFilter,
+  type ProductQuery,
+  type ProductSort,
+} from '@/data/product-query';
 import { ContentWidth, useResponsive } from '@/hooks/use-responsive';
 import { useTheme } from '@/hooks/use-theme';
 
 import { FilterSheet } from './filter-sheet';
-import { SortSheet } from './sort-sheet';
+import { SortSheet, type SortOption } from './sort-sheet';
 
 type Props = {
   products: Product[];
   query: ProductQuery;
   resultCount: number;
   onChange: (patch: Partial<ProductQuery>) => void;
+  /** Other ways to sort (the admin sorts by metrics). Default: the store ones, in `query.sort` */
+  sorting?: { value: string; options: SortOption[]; onChange: (value: string) => void };
 };
 
 /** Always visible above the list: search, sort, filters and one-tap capacity (the first thing people choose). */
-export function CatalogToolbar({ products, query, resultCount, onChange }: Props) {
+export function CatalogToolbar({ products, query, resultCount, onChange, sorting }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { gutter } = useResponsive();
   const [open, setOpen] = useState<'filters' | 'sort' | null>(null);
   const active = activeFilterCount(query.filters);
+  const sort = sorting ?? {
+    value: query.sort,
+    options: SORTS.map((value) => ({ value, label: t(`catalog.sorts.${value}`) })),
+    onChange: (value: string) => onChange({ sort: value as ProductSort }),
+  };
+  const sortLabel = sort.options.find((o) => o.value === sort.value)?.label;
 
   return (
     <View style={[styles.root, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
@@ -59,10 +74,10 @@ export function CatalogToolbar({ products, query, resultCount, onChange }: Props
           </Chip>
           <Chip
             icon="sort"
-            mode={query.sort === 'recommended' ? 'outlined' : 'flat'}
+            mode={sort.value === sort.options[0].value ? 'outlined' : 'flat'}
             onPress={() => setOpen('sort')}
-            accessibilityLabel={`${t('catalog.sortTitle')}: ${t(`catalog.sorts.${query.sort}`)}`}>
-            {t(`catalog.sorts.${query.sort}`)}
+            accessibilityLabel={`${t('catalog.sortTitle')}: ${sortLabel}`}>
+            {sortLabel}
           </Chip>
           {CAPACITY_TIERS.map(({ key, label }) => {
             const selected = query.filters.capacity.includes(key);
@@ -89,8 +104,9 @@ export function CatalogToolbar({ products, query, resultCount, onChange }: Props
       <SortSheet
         visible={open === 'sort'}
         onDismiss={() => setOpen(null)}
-        value={query.sort}
-        onChange={(sort) => onChange({ sort })}
+        value={sort.value}
+        options={sort.options}
+        onChange={sort.onChange}
       />
     </View>
   );

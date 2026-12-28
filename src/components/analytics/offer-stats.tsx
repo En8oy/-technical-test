@@ -11,11 +11,11 @@ import { Panel } from './panel';
 const LIMIT = 8;
 
 /** Which upsells and downsells work, and between which products. */
-export function OfferStats({ offers }: { offers: Stats[] }) {
+export function OfferStats({ title, offers }: { title: string; offers: Stats[] }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   return (
-    <Panel title={t('admin.offers')}>
+    <Panel title={title}>
       {offers.length ? null : <Text variant="bodyMedium">{t('admin.offersEmpty')}</Text>}
       {offers.slice(0, LIMIT).map((offer) => (
         <View key={offer.key} style={styles.offer}>
