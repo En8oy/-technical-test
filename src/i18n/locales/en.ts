@@ -144,6 +144,12 @@ const en = {
     viewCart: 'View cart',
     soldOut: 'Sold out',
     allInCart: 'You have every unit available',
+    limitReached: 'Maximum available',
+    maxReached_one: 'Maximum: {{count}} more',
+    maxReached_other: 'Maximum: {{count}} more',
+    goToCart: 'Go to cart',
+    inCart_one: '{{count}} in your cart',
+    inCart_other: '{{count}} in your cart',
     left_one: 'Only {{count}} left',
     left_other: 'Only {{count}} left',
     available_one: '{{count}} available',
@@ -306,7 +312,25 @@ const en = {
   },
   pwa: {
     install: 'Install app',
-    installDescription: 'Add {{appName}} to your home screen or desktop',
+    howTo: 'How to install',
+    devices: { ios: 'iPhone', android: 'Android', desktop: 'PC / Mac' },
+    steps: {
+      ios: [
+        'Open this page in Safari.',
+        'Tap Share. If you don’t see it, look inside the ⋯ menu.',
+        'Choose “Add to Home Screen” and tap “Add”.',
+      ],
+      android: [
+        'Open this page in Chrome.',
+        'Tap the ⋮ menu at the top right.',
+        'Choose “Install app” or “Add to Home screen” and confirm.',
+      ],
+      desktop: [
+        'Open this page in Chrome or Edge.',
+        'Click the install icon at the right end of the address bar.',
+        'Confirm with “Install”. In Safari on Mac, use File → Add to Dock.',
+      ],
+    },
   },
   profile: {
     memberSince: 'Member since {{date}}',

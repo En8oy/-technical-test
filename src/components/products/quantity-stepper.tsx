@@ -5,21 +5,30 @@ import { IconButton, Text } from 'react-native-paper';
 import { Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-type Props = { name: string; qty: number; stock: number; onChange: (qty: number) => void };
+type Props = {
+  name: string;
+  qty: number;
+  stock: number;
+  /** 0 (default): going below one unit removes the product · 1: used to choose a quantity before adding */
+  min?: 0 | 1;
+  onChange: (qty: number) => void;
+};
 
-/** − qty + limited to the stock. At one unit, the minus button becomes "remove". */
-export function QuantityStepper({ name, qty, stock, onChange }: Props) {
+/** − qty + limited to the stock. */
+export function QuantityStepper({ name, qty, stock, min = 0, onChange }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const removes = min === 0 && qty <= 1;
   return (
     <View style={[styles.root, { backgroundColor: colors.primarySoft }]}>
       <IconButton
-        icon={qty <= 1 ? 'delete-outline' : 'minus'}
+        icon={removes ? 'delete-outline' : 'minus'}
         size={20}
         style={styles.button}
         iconColor={colors.primary}
+        disabled={qty <= min}
         onPress={() => onChange(qty - 1)}
-        accessibilityLabel={qty <= 1 ? t('cart.remove', { name }) : t('product.fewer', { name })}
+        accessibilityLabel={removes ? t('cart.remove', { name }) : t('product.fewer', { name })}
       />
       <Text variant="titleSmall" style={styles.qty} accessibilityLiveRegion="polite">
         {qty}

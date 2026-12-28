@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { InstallButton } from '@/components/install';
 import { Logo } from '@/components/logo';
 import { tabIcon, useTabScreenOptions, WideTabBar } from '@/components/navigation';
 import { useCart } from '@/hooks/use-cart';
@@ -15,7 +16,7 @@ export default function TabsLayout() {
     <Tabs
       // Phones: default bottom tab bar. Tablet/desktop: sidebar or top bar (brand.navigation.wide).
       tabBar={isWide ? (props) => <WideTabBar {...props} /> : undefined}
-      screenOptions={screenOptions}>
+      screenOptions={{ ...screenOptions, headerRight: () => <InstallButton /> }}>
       <Tabs.Screen
         name="index"
         options={{

@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 
@@ -6,6 +7,7 @@ import { PressableScale } from '@/components/motion';
 import { Radius, Spacing } from '@/constants/theme';
 import { productRef, track } from '@/data/analytics';
 import { isSoldOut, type Product } from '@/data/product';
+import { useCart } from '@/hooks/use-cart';
 import { useTheme } from '@/hooks/use-theme';
 
 import { AddToCart } from './add-to-cart';
@@ -16,8 +18,11 @@ export const openProduct = (id: string) => router.push({ pathname: '/product/[id
 
 /** Catalog card: what's needed to decide without opening the detail, plus the cart control. */
 export function ProductCard({ product }: { product: Product }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const { qtyOf } = useCart();
   const soldOut = isSoldOut(product);
+  const atLimit = !soldOut && qtyOf(product.id) >= product.stock;
   return (
     <View style={[styles.card, { backgroundColor: colors.surface }]}>
       <PressableScale
@@ -40,7 +45,15 @@ export function ProductCard({ product }: { product: Product }) {
         <View style={styles.bottom}>
           <Price product={product} />
           {/* The disabled button already says "sold out" */}
-          <View style={styles.stock}>{soldOut ? null : <StockLabel stock={product.stock} />}</View>
+          <View style={styles.stock}>
+            {atLimit ? (
+              <Text variant="labelMedium" style={{ color: colors.warning }}>
+                {t('product.limitReached')}
+              </Text>
+            ) : soldOut ? null : (
+              <StockLabel stock={product.stock} />
+            )}
+          </View>
         </View>
       </PressableScale>
       <AddToCart product={product} />

@@ -141,6 +141,12 @@ const es: Translation = {
     viewCart: 'Ver carrito',
     soldOut: 'Agotado',
     allInCart: 'Ya tienes todas las disponibles',
+    limitReached: 'Máximo disponible',
+    maxReached_one: 'Máximo: {{count}} más',
+    maxReached_other: 'Máximo: {{count}} más',
+    goToCart: 'Ir al carrito',
+    inCart_one: '{{count}} en tu carrito',
+    inCart_other: '{{count}} en tu carrito',
     left_one: 'Queda {{count}}',
     left_other: 'Quedan {{count}}',
     available_one: '{{count}} disponible',
@@ -310,7 +316,25 @@ const es: Translation = {
   },
   pwa: {
     install: 'Instalar app',
-    installDescription: 'Agrega {{appName}} a tu pantalla de inicio o escritorio',
+    howTo: 'Cómo instalar',
+    devices: { ios: 'iPhone', android: 'Android', desktop: 'PC / Mac' },
+    steps: {
+      ios: [
+        'Abre esta página en Safari.',
+        'Toca Compartir. Si no lo ves, búscalo dentro del menú ⋯.',
+        'Elige “Agregar a inicio” y toca “Agregar”.',
+      ],
+      android: [
+        'Abre esta página en Chrome.',
+        'Toca el menú ⋮ arriba a la derecha.',
+        'Elige “Instalar app” o “Agregar a la pantalla principal” y confirma.',
+      ],
+      desktop: [
+        'Abre esta página en Chrome o Edge.',
+        'Haz clic en el ícono de instalar, al final de la barra de direcciones.',
+        'Confirma con “Instalar”. En Safari para Mac, usa Archivo → Agregar al Dock.',
+      ],
+    },
   },
   profile: {
     memberSince: 'Miembro desde {{date}}',

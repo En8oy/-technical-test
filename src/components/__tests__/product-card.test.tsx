@@ -17,6 +17,7 @@ describe('ProductCard', () => {
     await fireEvent.press(more);
     expect(await screen.findByText('2')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'One more of NV3' })).toBeDisabled();
+    expect(screen.getByText('Maximum available')).toBeOnTheScreen();
   });
 
   it('shows sold out products as such and blocks adding them', async () => {

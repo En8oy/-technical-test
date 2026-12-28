@@ -56,7 +56,7 @@ Store on top of the hiring catalog API. **Reuse what exists before creating some
 ## 3. PWA
 - **PWA** (web): `public/index.html` (Expo template: manifest + Apple tags), `public/sw.js` (service worker, registered by `src/lib/pwa.web.ts`), manifest + icons generated from `brand.ts` before `web` / `start` / `build:web`.
   - Caching is conservative on purpose: navigations are network-first (cached shell only offline); only content-hashed `/_expo/static/*` and exported `/assets/*` are cache-first. **Bump `CACHE_VERSION` in sw.js when you change it.** Never cache API responses there.
-  - Install button: `useInstallPrompt()` (Chrome/Edge/Android; Safari users use Share → Add to Home Screen).
+  - Install button: `<InstallButton />` in the store header (`useInstallPrompt()`). It opens the browser's dialog, or `InstallSheet` with the manual steps where there is none (Safari, Firefox), and disappears once installed.
 
 ## 4. Catalog & cart
 - The API only paginates (max 100 per page): no search, filters, single product or related products. The app loads all products and works in memory.

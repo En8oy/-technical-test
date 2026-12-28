@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { IconButton, Text } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { InstallButton } from '@/components/install';
 import { Logo } from '@/components/logo';
 import { brand } from '@/config/brand';
 import { Radius, Spacing } from '@/constants/theme';
@@ -87,6 +88,7 @@ export function TopBar({ tabs, activeIndex, compact }: TopBarProps) {
           <TopTabs tabs={tabs} activeIndex={activeIndex} compact={compact} />
         </View>
         <View style={styles.actions}>
+          {isAdmin(user) ? null : <InstallButton iconOnly={compact} color={palette.activeFg} />}
           <IconButton
             icon={isDark ? 'white-balance-sunny' : 'weather-night'}
             size={20}
