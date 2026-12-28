@@ -29,6 +29,12 @@ describe('AppTopBar', () => {
     expect(screen.getByText('Kingston NV3')).toBeOnTheScreen();
   });
 
+  it('has no back row when the screen shows its own title', async () => {
+    await renderWithProviders(<StackTopBar />);
+    expect(await screen.findByRole('tab', { name: 'Catalog' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+  });
+
   it('compact: hides the brand name, keeps the tabs', async () => {
     await renderWithProviders(<AppTopBar {...tabProps()} compact />);
     expect(await screen.findByRole('tab', { name: 'Explore' })).toBeOnTheScreen();

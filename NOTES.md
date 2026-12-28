@@ -15,6 +15,12 @@ How this app was built with AI: what was asked, what was decided, and what had t
 | Claude Code (Opus 5.6) | Setup, code, tests, browser checks and deployment verification |
 | Headless Chrome with phone emulation | Checking every screen as a shopper would see it |
 
+### How the work was split
+
+- **Two workflows, one main agent each:** one for shoppers (guests and signed-in customers) and one for the admin. Each agent follows spec-driven development (SDD): the spec comes first, then the code. Each one also orchestrates its own subagents.
+- **Separate workspaces:** the shopper work happens in the main checkout and the admin work in its own git worktree and branch, merged into `main`. This lets both advance at the same time without editing the same files.
+- **One overlap:** two sessions working in the main checkout started the "Install app" button at the same time, and one briefly overwrote four files of the other. They were restored, and one session finished the button.
+
 ## Preparation log (before the challenge)
 
 - Installed from the lockfile and checked the app in a real browser with the admin demo account, not only with tests.

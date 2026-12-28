@@ -20,6 +20,7 @@ import type { TopTab } from './top-tabs';
 /**
  * Header of the screens outside the tabs (product, sign in, stats…) on tablet/desktop: the navigation of the
  * store (or the admin area) stays in place, with a row below to go back and the actions of the screen.
+ * Without `title` and `actions` there is no row: sign-in screens already show their own title.
  */
 export function StackTopBar({ title, actions }: { title?: string; actions?: ReactNode }) {
   const { t } = useTranslation();
@@ -57,19 +58,21 @@ export function StackTopBar({ title, actions }: { title?: string; actions?: Reac
         activeIndex={-1}
         compact={!isDesktop}
       />
-      <View style={[styles.row, { maxWidth: ContentWidth.wide, paddingHorizontal: gutter }]}>
-        <IconButton
-          icon="arrow-left"
-          style={styles.back}
-          // Opened from a shared link there is nothing to go back to
-          onPress={() => (router.canGoBack() ? router.back() : router.replace(admin ? '/admin' : '/'))}
-          accessibilityLabel={t('nav.back')}
-        />
-        <Text variant="titleMedium" numberOfLines={1} style={styles.title}>
-          {title}
-        </Text>
-        {actions}
-      </View>
+      {title || actions ? (
+        <View style={[styles.row, { maxWidth: ContentWidth.wide, paddingHorizontal: gutter }]}>
+          <IconButton
+            icon="arrow-left"
+            style={styles.back}
+            // Opened from a shared link there is nothing to go back to
+            onPress={() => (router.canGoBack() ? router.back() : router.replace(admin ? '/admin' : '/'))}
+            accessibilityLabel={t('nav.back')}
+          />
+          <Text variant="titleMedium" numberOfLines={1} style={styles.title}>
+            {title}
+          </Text>
+          {actions}
+        </View>
+      ) : null}
     </View>
   );
 }

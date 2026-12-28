@@ -63,6 +63,8 @@ function Shell() {
   const { user, hydrated } = useAppStore();
   const isAuthed = !!user;
   const admin = isAdmin(user);
+  // These screens show their own title, so the header has no second row
+  const authHeader = isWide ? () => <StackTopBar /> : undefined;
   useApplyLanguage();
   useServiceWorker();
   useStoreTracking();
@@ -109,9 +111,9 @@ function Shell() {
 
               {/* Only for guests */}
               <Stack.Protected guard={!isAuthed} redirectTo={admin ? 'admin' : '(tabs)'}>
-                <Stack.Screen name="login" options={{ title: t('nav.login') }} />
-                <Stack.Screen name="register" options={{ title: t('nav.register') }} />
-                <Stack.Screen name="forgot-password" options={{ title: t('nav.forgotPassword') }} />
+                <Stack.Screen name="login" options={{ title: t('nav.login'), header: authHeader }} />
+                <Stack.Screen name="register" options={{ title: t('nav.register'), header: authHeader }} />
+                <Stack.Screen name="forgot-password" options={{ title: t('nav.forgotPassword'), header: authHeader }} />
               </Stack.Protected>
 
               {/* Public */}
