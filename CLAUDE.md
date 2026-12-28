@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# Voltio: mobile-first SSD store (Expo SDK 58 + React Native Web)
+# Cyberpuerta (technical test): mobile-first SSD store (Expo SDK 58 + React Native Web)
 
 > **IMPORTANT: ALL CODE MUST BE WRITTEN IN ENGLISH.** No exceptions: identifiers, file and folder names, comments, JSDoc, tests, commit messages, branch names and repo docs. Non-English text is only allowed as translations inside `src/i18n/locales/*.ts`.
 

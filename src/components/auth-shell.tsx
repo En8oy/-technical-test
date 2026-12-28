@@ -20,10 +20,17 @@ export function AuthShell({ children }: { children: ReactNode }) {
   const { colors } = useTheme();
   const { isWide } = useResponsive();
 
+  const unofficial = (
+    <Text variant="bodySmall" style={[styles.unofficial, { color: colors.textSecondary }]}>
+      {t('brand.unofficial')}
+    </Text>
+  );
+
   if (!isWide) {
     return (
       <Screen width="narrow" edges={['top', 'bottom']} contentStyle={styles.mobile}>
         {children}
+        {unofficial}
       </Screen>
     );
   }
@@ -54,6 +61,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
       <View style={styles.formSide}>
         <Screen width="narrow" edges={[]} contentStyle={styles.formInner}>
           {children}
+          {unofficial}
         </Screen>
       </View>
     </SafeAreaView>
@@ -68,6 +76,7 @@ const styles = StyleSheet.create({
   bold: { fontWeight: '800' },
   features: { gap: Spacing.md, marginTop: Spacing.xl },
   feature: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
+  unofficial: { textAlign: 'center' },
   formSide: { flex: 1 },
   formInner: { justifyContent: 'center', maxWidth: 440 },
 });

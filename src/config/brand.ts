@@ -21,11 +21,12 @@
 
 export const brand = {
   // ── Identity ──────────────────────────────────────────────────────────────
-  name: 'Voltio',
-  shortName: 'Voltio',
-  description: 'Encuentra el SSD ideal: filtra por capacidad, formato y conexión.', // store/PWA metadata
-  slug: 'voltio', // url-safe, used by Expo
-  scheme: 'voltio', // deep link scheme: voltio://
+  name: 'Cyberpuerta',
+  shortName: 'Cyberpuerta',
+  description:
+    'Prueba técnica, no es el sitio oficial. Encuentra el SSD ideal: filtra por capacidad, formato y conexión.', // store/PWA metadata
+  slug: 'cyberpuerta-demo', // url-safe, used by Expo
+  scheme: 'cyberpuerta-demo', // deep link scheme: cyberpuerta-demo://
   version: '1.0.0',
 
   // ── Logo ──────────────────────────────────────────────────────────────────
@@ -66,7 +67,7 @@ export const brand = {
 
   // ── Company & legal ───────────────────────────────────────────────────────
   company: {
-    legalName: 'Voltio (demo)',
+    legalName: 'Cyberpuerta (demo no oficial)',
     supportEmail: 'support@example.com',
     website: 'https://technical-test-stonks6.vercel.app',
   },
