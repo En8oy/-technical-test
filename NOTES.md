@@ -51,8 +51,13 @@ How this app was built with AI: what was asked, what was decided, and what had t
 | Recommendations only if they fit the same slot | "Similar price" | A cheaper drive that can't be installed is no help |
 | No sign-in needed | Skeleton's login wall | Reviewers and shoppers must get in directly |
 | Own brand (Voltio) | Cyberpuerta's logo | It must not look like an official site |
-| 11:21 | Do the tracking with a marketing event detector that captures custom events, such as time spent in the app and how many people viewed a product | A tracking structure backed by our own database model | There is no database model available. The events give administrators and management the data to decide what to do with each product, for example restocking more or less depending on demand. |
-| 11:34 | Use a top header for navigation | A sidebar | There are few options and the challenge doesn't require more filters. If products had tags, more filters, more categories or sections, a sidebar would be the better choice. |
+| Do the tracking with a marketing event detector that captures custom events, such as time spent in the app and how many people viewed a product | A tracking structure backed by our own database model | There is no database model available. The events give administrators and management the data to decide what to do with each product, for example restocking more or less depending on demand. |
+| Use a top header for navigation | A sidebar | There are few options and the challenge doesn't require more filters. If products had tags, more filters, more categories or sections, a sidebar would be the better choice. |
+| Sales funnel: product list, cart, upsell, downsell when it applies, and a thank-you page | — | Maximize sales: customers often don't know about offers or related products, and a relevant offer during the purchase is more likely to be accepted |
+| Quick filters on the product list | — | The API offers practically only SSDs, so customers need a fast way to narrow down what they want |
+| Add to the cart and set the quantity directly on each product card, without leaving the list | — | UX: customers can keep browsing and see more products |
+| Product page: choose the quantity, add, then "Go to cart" | Adding jumps straight to the cart | Shoppers stay next to the upgrade and the cheaper option. What is already in the cart counts against the stock, and the page says when the maximum is reached |
+| Offer the store as an installable PWA (support already came with the skeleton) | — | Reviewers can open the URL, install it and see how it would look and work as an app |
 
 ### Corrections to AI output
 
@@ -72,7 +77,7 @@ How this app was built with AI: what was asked, what was decided, and what had t
 
 ### Verification
 
-- 85 automated tests: search, stock limits, cart changes, recommendations, partial API failures and out-of-order responses.
+- 86 automated tests: search, stock limits, cart changes, recommendations, partial API failures and out-of-order responses.
 - Whole purchase flow in emulated phone size, plus tablet and desktop, light and dark. Not tested on a physical phone or as a native build.
 - Scrolling through the catalog (desktop computer, development build): 16.6 ms median frame, 24.5 ms at the 95th percentile, at most 51 cards mounted.
 - The API's `slow`, `empty` and `error` modes, including recovery with "Retry". They can be opened with `/?simulate=error`.

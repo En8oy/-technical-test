@@ -4,14 +4,12 @@ import { StyleSheet, View } from 'react-native';
 import { IconButton, Text } from 'react-native-paper';
 
 import {
-  AddToCart,
   CartButton,
-  Price,
   ProductImage,
+  ProductPurchase,
   ProductRecommendations,
   ProductSpecs,
   Rating,
-  StockLabel,
 } from '@/components/products';
 import { DetailSkeleton } from '@/components/screen-skeletons';
 import { useToast } from '@/components/toast';
@@ -20,7 +18,6 @@ import { Spacing } from '@/constants/theme';
 import type { Product } from '@/data/product';
 import { pricePerGb } from '@/data/product-query';
 import { useProductTracking } from '@/hooks/use-analytics';
-import { useCart } from '@/hooks/use-cart';
 import { useCatalog } from '@/hooks/use-catalog';
 import { useResponsive } from '@/hooks/use-responsive';
 import { useTheme } from '@/hooks/use-theme';
@@ -55,9 +52,7 @@ function ProductDetail({ product }: { product: Product }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { isWide } = useResponsive();
-  const { qtyOf } = useCart();
   const toast = useToast();
-  const qty = qtyOf(product.id);
   useProductTracking(product);
 
   const share = async () => {
@@ -69,29 +64,15 @@ function ProductDetail({ product }: { product: Product }) {
     }
   };
 
-  const purchase = (
-    <View style={styles.purchase}>
-      <View style={styles.flex}>
-        <Price product={product} large />
-        {qty > 0 && qty >= product.stock ? (
-          <Text variant="labelMedium" style={{ color: colors.warning }}>
-            {t('product.allInCart')}
-          </Text>
-        ) : (
-          <StockLabel stock={product.stock} detailed />
-        )}
-      </View>
-      <View style={styles.action}>
-        <AddToCart product={product} />
-      </View>
-    </View>
-  );
+  const purchase = <ProductPurchase product={product} />;
 
   return (
     <Screen width="wide" footer={isWide ? undefined : purchase}>
       <Stack.Screen
         options={{
           title: product.name,
+          // On phones a long name runs into the buttons, and it's already the page heading
+          headerTitle: isWide ? undefined : t('nav.product'),
           headerRight: () => (
             <View style={styles.headerActions}>
               <IconButton
@@ -134,8 +115,6 @@ const styles = StyleSheet.create({
   layoutWide: { flexDirection: 'row', gap: Spacing.xxl, alignItems: 'flex-start' },
   info: { gap: Spacing.sm },
   bold: { fontWeight: '700' },
-  purchase: { flexDirection: 'row', alignItems: 'center', gap: Spacing.lg },
-  action: { width: 156 },
   headerActions: { flexDirection: 'row', alignItems: 'center', paddingRight: Spacing.sm },
   headerButton: { margin: 0, width: 44, height: 44 },
 });
