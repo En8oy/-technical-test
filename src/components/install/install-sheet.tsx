@@ -29,7 +29,7 @@ export function InstallSheet({ visible, onDismiss, device }: Props) {
       <View style={styles.steps}>
         {steps.map((step, i) => (
           <View key={step} style={styles.step}>
-            <Text variant="titleMedium" style={[styles.number, { color: colors.primaryText }]}>
+            <Text variant="titleMedium" style={[styles.number, { color: colors.primary }]}>
               {i + 1}.
             </Text>
             <Text variant="bodyLarge" style={styles.text}>

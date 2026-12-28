@@ -33,9 +33,6 @@ type AppState = {
   /** 'system' follows the device; applied to i18n by the root layout */
   language: LanguagePreference;
   setLanguage: (l: LanguagePreference) => void;
-  /** The visitor closed the "install app" notice */
-  installBannerDismissed: boolean;
-  dismissInstallBanner: () => void;
   // ── shop (persisted) ──
   /** Lines as stored. To display them use `useCart()`, which applies the live price and stock */
   cart: CartLine[];
@@ -54,13 +51,12 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [user, setUser, hUser] = usePersistedState<User | null>('session', null);
   const [themeMode, setThemeMode, hTheme] = usePersistedState<ThemeMode>('themeMode', 'system');
   const [language, setLanguage, hLang] = usePersistedState<LanguagePreference>('language', 'system');
-  const [installBannerDismissed, setInstallDismissed, hInstall] = usePersistedState('pwa.bannerDismissed', false);
   const [cart, setCart, hCart] = usePersistedState<CartLine[]>('shop.cart', []);
   const [lastOrder, setLastOrder, hOrder] = usePersistedState<Order | null>('shop.lastOrder', null);
 
   const value = useMemo<AppState>(
     () => ({
-      hydrated: hUser && hTheme && hLang && hInstall && hCart && hOrder,
+      hydrated: hUser && hTheme && hLang && hCart && hOrder,
       user,
       signIn: async (email, password) => setUser(await auth.signIn(email, password)),
       signUp: async (data) => setUser(await auth.signUp(data)),
@@ -73,8 +69,6 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setThemeMode,
       language,
       setLanguage,
-      installBannerDismissed,
-      dismissInstallBanner: () => setInstallDismissed(true),
       cart,
       addToCart: (item, qty) => setCart((c) => addToLine(c, item, qty)),
       setCartItem: (item, qty) => setCart((c) => setLine(c, item, qty)),
@@ -90,19 +84,16 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       hUser,
       hTheme,
       hLang,
-      hInstall,
       hCart,
       hOrder,
       user,
       themeMode,
       language,
-      installBannerDismissed,
       cart,
       lastOrder,
       setUser,
       setThemeMode,
       setLanguage,
-      setInstallDismissed,
       setCart,
       setLastOrder,
     ],

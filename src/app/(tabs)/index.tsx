@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Button, Text } from 'react-native-paper';
 
-import { InstallBanner } from '@/components/install';
 import { CatalogToolbar, ProductGrid, ProductGridSkeleton } from '@/components/products';
 import { EmptyState, ErrorState } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
@@ -77,17 +76,12 @@ export default function CatalogScreen() {
         onChange={(patch) => setQuery((q) => ({ ...q, ...patch }))}
       />
       {status === 'loading' ? (
-        <ProductGridSkeleton header={<InstallBanner />} />
+        <ProductGridSkeleton />
       ) : (
         <ProductGrid
           key={JSON.stringify(deferredQuery)} // a new search starts from the top
           products={results}
-          header={
-            <>
-              <InstallBanner />
-              {header}
-            </>
-          }
+          header={header}
           refreshing={false}
           onRefresh={retry}
           ListEmptyComponent={

@@ -1,1 +1,1 @@
-export { InstallBanner } from './install-banner';
+export { InstallButton } from './install-button';

@@ -50,13 +50,12 @@ export function ProductGrid({ products, header, ...rest }: Props) {
 }
 
 /** Same layout as the grid, so nothing jumps when the products arrive. */
-export function ProductGridSkeleton({ header }: { header?: ReactElement }) {
+export function ProductGridSkeleton() {
   const { colors } = useTheme();
   const { gutter } = useResponsive();
   const columns = useProductColumns();
   return (
     <SkeletonGroup style={[styles.content, styles.skeletons, { paddingHorizontal: gutter - HALF_GAP }]}>
-      <View style={styles.skeletonHeader}>{header}</View>
       {Array.from({ length: columns * 3 }, (_, i) => (
         <View key={i} style={[styles.cell, { width: `${100 / columns}%` }]}>
           <View style={[styles.skeleton, { backgroundColor: colors.surface }]}>
@@ -83,7 +82,6 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   cell: { padding: HALF_GAP },
-  skeletons: { flexDirection: 'row', flexWrap: 'wrap' },
-  skeletonHeader: { width: '100%', paddingBottom: 40 }, // room for the results row
+  skeletons: { flexDirection: 'row', flexWrap: 'wrap', paddingTop: 44 },
   skeleton: { borderRadius: Radius.lg, padding: Spacing.sm, gap: Spacing.md },
 });

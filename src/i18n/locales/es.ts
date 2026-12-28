@@ -282,10 +282,7 @@ const es: Translation = {
   },
   pwa: {
     install: 'Instalar app',
-    installDescription: 'Agrega {{appName}} a tu pantalla de inicio o escritorio',
-    installNow: 'Instalar',
     howTo: 'Cómo instalar',
-    dismiss: 'Ocultar aviso de instalación',
     devices: { ios: 'iPhone', android: 'Android', desktop: 'Computadora' },
     steps: {
       ios: [

@@ -278,10 +278,7 @@ const en = {
   },
   pwa: {
     install: 'Install app',
-    installDescription: 'Add {{appName}} to your home screen or desktop',
-    installNow: 'Install',
     howTo: 'How to install',
-    dismiss: 'Hide install notice',
     devices: { ios: 'iPhone', android: 'Android', desktop: 'Computer' },
     steps: {
       ios: [
