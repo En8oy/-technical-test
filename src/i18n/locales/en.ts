@@ -209,7 +209,17 @@ const en = {
     checkout: 'Place demo order',
     demoNote: 'This is a demo: nothing is charged or shipped.',
   },
+  payment: {
+    pay: 'Pay with Stripe (test)',
+    testCard: 'Test mode: use card 4242 4242 4242 4242, any future date and any CVC.',
+    errors: {
+      stock: 'The stock changed. Reload the page and check your cart.',
+      open: "We couldn't open the payment. Try again or place a demo order.",
+      notPaid: "The payment wasn't completed. Your cart is still saved.",
+    },
+  },
   thanks: {
+    paid: 'Order {{id}} paid with Stripe in test mode. No real money was charged and nothing will be shipped.',
     navTitle: 'Order confirmed',
     title: 'Thanks for your order!',
     demo: 'Demo order {{id}}. Nothing was charged and nothing will be shipped.',
@@ -408,7 +418,7 @@ const en = {
       },
       {
         title: 'Storage',
-        body: 'Your account and cart are stored on your device or browser. Usage data (products viewed, time on screen, cart, offers and demo orders) is also sent to PostHog, our analytics provider, with a random identifier and without your name or email.',
+        body: 'Your account and cart are stored on your device or browser. Usage data (products viewed, time on screen, cart, offers and demo orders) is also sent to PostHog, our analytics provider, with a random identifier and without your name or email. If you pay with Stripe (test mode), what you type on its page goes to Stripe, not to this store.',
       },
       {
         title: 'Your rights',

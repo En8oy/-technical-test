@@ -206,7 +206,17 @@ const es: Translation = {
     checkout: 'Hacer pedido de prueba',
     demoNote: 'Es una demostración: no se cobra ni se envía nada.',
   },
+  payment: {
+    pay: 'Pagar con Stripe (prueba)',
+    testCard: 'Modo de prueba: usa la tarjeta 4242 4242 4242 4242, cualquier fecha futura y cualquier CVC.',
+    errors: {
+      stock: 'El inventario cambió. Recarga la página y revisa tu carrito.',
+      open: 'No pudimos abrir el pago. Intenta de nuevo o haz un pedido de prueba.',
+      notPaid: 'El pago no se completó. Tu carrito sigue guardado.',
+    },
+  },
   thanks: {
+    paid: 'Pedido {{id}} pagado con Stripe en modo de prueba. No se cobró dinero real ni se enviará ningún producto.',
     navTitle: 'Pedido confirmado',
     title: '¡Gracias por tu pedido!',
     demo: 'Pedido de prueba {{id}}. No se cobró nada ni se enviará ningún producto.',
@@ -418,7 +428,7 @@ const es: Translation = {
       },
       {
         title: 'Almacenamiento',
-        body: 'Tu cuenta y tu carrito se guardan en tu dispositivo o navegador. Los datos de uso (productos vistos, tiempo en pantalla, carrito, ofertas y pedidos de demostración) también se envían a PostHog, nuestro proveedor de analítica, con un identificador aleatorio y sin tu nombre ni tu correo.',
+        body: 'Tu cuenta y tu carrito se guardan en tu dispositivo o navegador. Los datos de uso (productos vistos, tiempo en pantalla, carrito, ofertas y pedidos de demostración) también se envían a PostHog, nuestro proveedor de analítica, con un identificador aleatorio y sin tu nombre ni tu correo. Si pagas con Stripe (modo de prueba), los datos que escribas en su página los recibe Stripe, no esta tienda.',
       },
       {
         title: 'Tus derechos',

@@ -11,3 +11,4 @@ export * from './cart-upgrade';
 export * from './product-recommendations';
 export * from './product-specs';
 export * from './product-purchase';
+export * from './pay-button';

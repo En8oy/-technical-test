@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { Button, Divider, Text } from 'react-native-paper';
 
-import { CartLineRow, CartUpgrade } from '@/components/products';
+import { CartLineRow, CartUpgrade, PayButton } from '@/components/products';
 import { EmptyState, Screen } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
 import { useCart } from '@/hooks/use-cart';
@@ -41,8 +41,9 @@ export default function CartScreen() {
       <Text variant="bodySmall" style={{ color: colors.textSecondary }}>
         {`${t('cart.subtotalNote')} ${t('cart.demoNote')}`}
       </Text>
+      <PayButton lines={lines.filter((l) => l.qty > 0)} />
       <Button
-        mode="contained"
+        mode="outlined"
         disabled={!count}
         contentStyle={styles.cta}
         onPress={() => {

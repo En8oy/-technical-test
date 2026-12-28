@@ -67,4 +67,10 @@ export function resolveCart(
 export const cartCount = (cart: CartLine[]) => cart.reduce((n, l) => n + l.qty, 0);
 export const cartSubtotal = (cart: CartLine[]) => cart.reduce((sum, l) => sum + l.price * l.qty, 0);
 
-export type Order = { id: string; lines: CartLine[]; total: number };
+export type Order = {
+  id: string;
+  lines: CartLine[];
+  total: number;
+  /** Paid on Stripe (test mode). Without it, it's a demo order */
+  paid?: boolean;
+};

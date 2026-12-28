@@ -42,7 +42,8 @@ type AppState = {
   clearCart: () => void;
   lastOrder: Order | null;
   /** Demo checkout: saves the order on the device and empties the cart. Nothing is charged */
-  placeOrder: (lines: CartLine[]) => void;
+  /** With `payment`, the id and the total are the ones Stripe confirmed */
+  placeOrder: (lines: CartLine[], payment?: Pick<Order, 'id' | 'total'>) => void;
 };
 
 const Ctx = createContext<AppState | null>(null);
@@ -75,8 +76,9 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       replaceCartItem: (id, item) => setCart((c) => replaceLine(c, id, item)),
       clearCart: () => setCart([]),
       lastOrder,
-      placeOrder: (lines) => {
-        setLastOrder({ id: Date.now().toString(36).slice(-6).toUpperCase(), lines, total: cartSubtotal(lines) });
+      placeOrder: (lines, payment) => {
+        const demo = { id: Date.now().toString(36).slice(-6).toUpperCase(), total: cartSubtotal(lines) };
+        setLastOrder(payment ? { ...payment, lines, paid: true } : { ...demo, lines });
         setCart([]);
       },
     }),

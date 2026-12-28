@@ -4,24 +4,29 @@ import { StyleSheet, View } from 'react-native';
 import { Button, Icon, Text } from 'react-native-paper';
 
 import { ProductCard, ProductImage } from '@/components/products';
-import { EmptyState, Screen, Section } from '@/components/ui';
+import { EmptyState, ErrorState, LoadingState, Screen, Section } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
 import { findPopular } from '@/data/recommendations';
 import { useAppStore } from '@/data/store';
 import { useCatalog } from '@/hooks/use-catalog';
+import { usePaymentReturn } from '@/hooks/use-payment-return';
 import { useResponsive } from '@/hooks/use-responsive';
 import { useTheme } from '@/hooks/use-theme';
+import { errorMessage } from '@/lib/errors';
 import { formatMoney } from '@/lib/format';
 
-/** THANK YOU: summary of the last demo order and a reason to keep browsing. */
+/** THANK YOU: summary of the last order (demo or paid on Stripe) and a reason to keep browsing. */
 export default function ThankYouScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { isWide } = useResponsive();
   const { lastOrder } = useAppStore();
   const { products } = useCatalog();
+  const { confirming, error, retry } = usePaymentReturn();
   const goToCatalog = () => router.dismissTo('/');
 
+  if (error) return <ErrorState message={errorMessage(error)} onRetry={retry} />;
+  if (confirming) return <LoadingState />;
   if (!lastOrder)
     return (
       <EmptyState
@@ -46,7 +51,7 @@ export default function ThankYouScreen() {
           {t('thanks.title')}
         </Text>
         <Text variant="bodyMedium" style={[styles.center, { color: colors.textSecondary }]}>
-          {t('thanks.demo', { id: lastOrder.id })}
+          {t(lastOrder.paid ? 'thanks.paid' : 'thanks.demo', { id: lastOrder.id })}
         </Text>
       </View>
 

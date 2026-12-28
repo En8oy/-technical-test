@@ -8,7 +8,7 @@ const mockLines = [{ id: 'a', name: 'NV3', price: 100, qty: 1 }];
 
 jest.mock('@/lib/celebrate', () => ({ celebrate: jest.fn() }));
 jest.mock('expo-router', () => ({ ...jest.requireActual('expo-router'), router: { push: jest.fn() } }));
-jest.mock('@/components/products', () => ({ CartLineRow: () => null, CartUpgrade: () => null }));
+jest.mock('@/components/products', () => ({ CartLineRow: () => null, CartUpgrade: () => null, PayButton: () => null }));
 jest.mock('@/hooks/use-cart', () => ({
   useCart: () => ({ lines: mockLines, count: 1, subtotal: 100, placeOrder: mockPlaceOrder }),
 }));
