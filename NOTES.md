@@ -5,14 +5,15 @@ How this app was built with AI: what was asked, what was decided, and what had t
 ## Starting point
 
 - The project started from a reusable Expo skeleton (iOS, Android and web) prepared **before** the challenge. It already included auth, roles, i18n, a data layer with mock data, a form kit, a PWA setup and CI.
-- Everything after the "Challenge start" commit was built during the 2-hour session.
+- Everything after the "Challenge start" commit was built during the 2-hour session (started around 11:03).
 - Live app: https://technical-test-stonks6.vercel.app
 
 ## Tools
 
 | Tool | Used for |
 |---|---|
-| Claude Code (Opus 5.6) | Setup, checks and deployment verification |
+| Claude Code (Opus 5.6) | Setup, code, tests, browser checks and deployment verification |
+| Headless Chrome with phone emulation | Checking every screen as a shopper would see it |
 
 ## Preparation log (before the challenge)
 
@@ -25,27 +26,55 @@ How this app was built with AI: what was asked, what was decided, and what had t
 
 ### Scope
 
-- **Problem:** Consume a products API and use it to simulate the state of a shopping app where customers buy those products.
-- **Must have:** A sales funnel: product list → cart → upsell → downsell (when it applies) → thank you page.
-- **Left out, and why:** _pending_
+- **Problem:** help someone find the right SSD on a phone and buy it without surprises.
+- **Must have:** catalog, search, filters, sorting, detail, persistent cart that respects the stock, clear loading / empty / error states.
+- **Added:** upsell and downsell, thank-you page, shareable product links (the optional extra).
+- **Left out:** payment, addresses and real accounts. The order is a demo and says so before and after placing it.
+
+### What the data said before designing
+
+- 246 of the 247 products are SSDs, so categories would be useless. Capacity, form factor and connection are what tells them apart.
+- 69 products (28%) are sold out. They stay visible but always go last.
+- Only 1 product has a discount: an "Offers" section would have been empty.
+- The API ignores search parameters and has no product or related-products endpoint.
 
 ### Decisions
 
-| Time | Decision | Alternatives | Why |
-|---|---|---|---|
-| 11:08 | Build the purchase flow as a sales funnel, with upsell and downsell offers between the cart and the thank you page | _pending_ | Maximize sales: customers often don't know about current offers or which products relate to what they are buying. Showing them a relevant offer during the purchase makes it more likely that they accept it. |
-| 11:13 | Add product tracking to the app. The event structure is still being defined | _pending_ | Build a base of product data that can be analyzed and used to improve sales. |
-| 11:16 | Add quick filters to the product list | _pending_ | The API only offers solid state drives, so quick filters let customers narrow down what they are looking for fast. |
+| Decision | Alternatives | Why |
+|---|---|---|
+| Load the full catalog in 3 parallel requests and search in memory | Infinite scroll against the API | Search and filters must cover all 247 products, and the API can't do it. The first 100 show without waiting for the rest |
+| Virtualized grid | Render everything | Only the cards near the screen are mounted |
+| 2 columns on phones | 1 large card per row | Drives are chosen by comparing them |
+| 960 GB and 1 TB share one filter | One filter per exact value (16) | They are the same choice for a shopper |
+| "Recommended" weighs rating by number of reviews | Sort by average | One 5.0 review should not beat a 4.8 with 300 |
+| Cart keeps a snapshot but shows live price and stock | Trust the saved cart | Price and stock can change between visits; the cart says what changed |
+| Recommendations only if they fit the same slot | "Similar price" | A cheaper drive that can't be installed is no help |
+| No sign-in needed | Skeleton's login wall | Reviewers and shoppers must get in directly |
+| Own brand (Voltio) | Cyberpuerta's logo | It must not look like an official site |
 
 ### Corrections to AI output
 
-| Time | What the AI produced | What was wrong | Fix |
-|---|---|---|---|
+| What the AI produced | What was wrong | Fix |
+|---|---|---|
+| HTTP client from the skeleton | It sent `Content-Type` on every GET, which makes browsers send an extra CORS request | Sent only when there is a body |
+| Product image component | Every photo was blank on web (height 0). Tests passed; only the browser showed it | Explicit size |
+| Short product names | The 1 TB and 2 TB versions of a drive looked the same in the cart | The name always includes the capacity |
+| Upsell in the cart | With 2 units it showed the price difference of one | The difference covers every unit |
+| Compatibility rule | It suggested the Adata SC750, a portable USB drive that the API lists as internal M.2 | Corrected by SKU, and upgrades can't be slower |
+| Speed parsing | "1.000MB/s" was read as 1 | Thousands separators handled and tested |
+| Search | "pcie 5" returned 117 products because "5" matched almost anything | The generation is matched as one term |
+| Filter panel | Dozens of options with 0 results | Hidden unless selected |
 
 ### Verification
 
-- _pending: what was tested, where and with what result_
+- 70 automated tests: search, stock limits, cart changes, recommendations, partial API failures and out-of-order responses.
+- Whole purchase flow in emulated phone size, plus tablet and desktop, light and dark. Not tested on a physical phone or as a native build.
+- Scrolling through the catalog (desktop computer, development build): 16.6 ms median frame, 24.5 ms at the 95th percentile, at most 51 cards mounted.
+- The API's `slow`, `empty` and `error` modes, including recovery with "Retry". They can be opened with `/?simulate=error`.
 
 ### Known limitations and next steps
 
-- _pending_
+- Stock is checked when the catalog loads, not at the moment of ordering: that needs a backend.
+- The catalog is not stored for offline use; only the cart is.
+- With thousands of products, search and filters should move to the API.
+- Larger product photos use a URL pattern the API doesn't document. If one fails, the app uses the photo the API gives.

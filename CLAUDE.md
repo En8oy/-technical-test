@@ -1,10 +1,10 @@
 @AGENTS.md
 
-# Skeleton: mobile + web app (Expo SDK 58 + React Native Web)
+# Voltio: mobile-first SSD store (Expo SDK 58 + React Native Web)
 
 > **IMPORTANT: ALL CODE MUST BE WRITTEN IN ENGLISH.** No exceptions: identifiers, file and folder names, comments, JSDoc, tests, commit messages, branch names and repo docs. Non-English text is only allowed as translations inside `src/i18n/locales/*.ts`.
 
-Reusable base to quickly build an app that runs on iOS, Android and web, and ships as a static website. **Reuse what exists before creating something new.** The included pages are templates: replace their sample content with the project's. Follow EVERY rule in this file without being asked.
+Store on top of the hiring catalog API. **Reuse what exists before creating something new.** Follow EVERY rule in this file without being asked.
 
 ## 0. Language rules
 - **All code is in English:** identifiers, file and folder names, comments, JSDoc, tests (names, descriptions and fixtures), commit messages, branch names and docs in the repo (README, CLAUDE.md). This applies even when the user writes in Spanish.
@@ -23,18 +23,17 @@ Reusable base to quickly build an app that runs on iOS, Android and web, and shi
 | Design tokens (palettes, spacing, radius) | `src/constants/theme.ts` (derived from brand) → `paper-theme.ts` | `StyleSheet` with fixed colors |
 | Brand images | `assets/brand/` | |
 | PWA (manifest, install icons) | `src/config/pwa.ts` → `npm run pwa:generate` writes `public/manifest.webmanifest` + `public/icons/` + `public/og-image.png` (git-ignored) and the OG meta block in `public/index.html` | editing the generated files |
-| Push notifications | `src/lib/push(.web).ts` (platform) · `src/data/push.ts` (backend) · `usePushNotifications()` | calling `expo-notifications` / `PushManager` from screens |
 | Form validation | `src/lib/schemas.ts` (Zod; messages = i18n keys) | manual validation in components |
 | HTTP calls | `src/lib/api.ts` (`api()` / `fetchJson` / `fetchJsonWithHeaders`) | raw `fetch` in screens |
-| CRUD resources (list/get/create/update/delete) | `createRepository()` in `src/data/repository` → one file per resource (`src/data/items.ts`) | screens calling `api()` for collections |
-| Which backend (mock / REST / Supabase) | `EXPO_PUBLIC_DATA_SOURCE` (+ `EXPO_PUBLIC_SUPABASE_*`) via `env.ts` | `if (useMocks)` branches in screens |
 | Motion (durations, stagger, spring) | `Motion` tokens in `src/constants/theme.ts` + `src/components/motion` | magic numbers in `withTiming` |
+| Catalog (download, status, retry) | `src/data/catalog.ts` · `useCatalog()` | screens calling the API |
+| Search, filters, sorting | `src/data/product-query.ts` (pure) | filtering inside components |
+| Upsell / downsell / alternatives | `src/data/recommendations.ts` (pure) | |
+| Cart | rules in `src/data/cart.ts`, state in the store, `useCart()` to display it | showing `useAppStore().cart` directly (stale price and stock) |
+| Demo account | `brand.demoUser` | |
 | Errors | `src/lib/errors.ts` (`AppError(key, params)`, `errorMessage(e)`) | `throw new Error('sentence')` |
-| Services / data | `src/data/*.ts` (repositories + async functions) | data logic inside screens |
-| Cart / favorites | `useAppStore()` (`cart`, `cartCount`, `addToCart`, `favorites`, `toggleFavorite`); pure helpers in `src/data/cart.ts` | |
+| Services / data | `src/data/*.ts` (pure logic + async functions) | data logic inside screens |
 | Web tab titles + social preview | Screen `title` option (`useDocumentTitle`) · `pwa:generate` writes OG meta + `og-image.png` from brand | `document.title` in screens |
-| Roles & permissions (who can do what) | `src/config/access.ts` (`ROLES`, `PERMISSIONS`, `DEFAULT_ROLE`) · `useAccess()` · `<Can>` | `user.role === 'admin'` checks in components |
-| Demo accounts (one per role) | `brand.demoUsers` | |
 | Global state | `src/data/store.tsx` (`useAppStore`) | Redux, Zustand or ad-hoc contexts |
 | Logging | `src/lib/logger.ts` | stray `console.*` |
 | Money / number / date formatting | `src/lib/format.ts` (follows the current language) | `toLocaleString` with a fixed locale |
@@ -54,48 +53,35 @@ Reusable base to quickly build an app that runs on iOS, Android and web, and shi
 - Data that is localized at load time (e.g. sample data) must reload on language change: `useAsync(fn, [i18n.language])`.
 - Long-form content (legal) lives in the locale files as arrays: `t('legal.terms', { returnObjects: true })`.
 
-## 3. PWA & push notifications
+## 3. PWA
 - **PWA** (web): `public/index.html` (Expo template: manifest + Apple tags), `public/sw.js` (service worker, registered by `src/lib/pwa.web.ts`), manifest + icons generated from `brand.ts` before `web` / `start` / `build:web`.
   - Caching is conservative on purpose: navigations are network-first (cached shell only offline); only content-hashed `/_expo/static/*` and exported `/assets/*` are cache-first. **Bump `CACHE_VERSION` in sw.js when you change it.** Never cache API responses there.
   - Install button: `useInstallPrompt()` (Chrome/Edge/Android; Safari users use Share → Add to Home Screen).
-- **Push**: one API for all platforms, `src/lib/push.ts` (iOS/Android, `expo-notifications` → Expo push token) and `src/lib/push.web.ts` (Web Push + `sw.js`). Screens use `usePushNotifications()` (support, permission, enable/disable, sendTest).
-  - Keys: `EXPO_PUBLIC_VAPID_PUBLIC_KEY` (web) and `EAS_PROJECT_ID` (native, read by `app.config.ts`). Without them push degrades to **local notifications only** (`support === 'local-only'`).
-  - Backend contract in `src/data/push.ts`: `POST/DELETE /push/devices` with the `PushRegistration`; payload `{ title, body, url }`. Taps open `url` (in-app paths only, via `safeRoute`).
-  - Remote push on Android needs a development build (not Expo Go). The VAPID **private** key lives only on the server.
 
-## 4. Data layer (provider-agnostic)
-- **One definition per resource, three backends:** `createRepository<T, Input>({ schema, searchFields, mock, rest, supabase })` (see `src/data/items.ts`). `EXPO_PUBLIC_DATA_SOURCE` = `mock` (default with `USE_MOCKS=true`) | `rest` | `supabase`. Screens never change.
-  - `mock`: persisted in storage, search/filter/sort/pagination in memory, simulated latency.
-  - `rest`: contract documented in `repository/rest.ts` (`GET ?q&page&pageSize&sort=field:dir&<field>=a,b` → `{ items, total }`, `GET/PATCH/DELETE /:id`, `POST`). Responses validated with the Zod schema.
-  - `supabase`: PostgREST over `fetch` (no SDK). Table columns = field names. The anon key is public: **enable RLS**.
-- `ListQuery` = `{ search, filters, sort, page, pageSize }`; filters are equality, or "one of" for arrays (`{ id: favoriteIds }`).
-- **Hooks:** `useInfiniteList(repo, query)` (items, loading, loadMore, refresh, reload; for `GridList` `onEndReached`) and `useRepositoryItem(repo, id)`. Both refetch automatically after any create/update/remove (`repo.subscribe`): no manual cache invalidation.
-- New resource: Zod schema + `createRepository` in `src/data/<name>.ts`, form schema in `schemas.ts`, screens copied from Explore / Details / `items/new` / `items/[id]/edit`.
+## 4. Catalog & cart
+- The API only paginates (max 100 per page): no search, filters, single product or related products. The app loads all products and works in memory.
+- `parseProduct` is the only place that knows the API format. Invalid items are skipped and logged. Wrong specs are fixed in `CORRECTIONS`, by SKU.
+- Catalog `status`: `loading`, `loadingMore`, `ready`, `partial`, `error`. Only say that a product doesn't exist when it is `ready`.
+- Units never exceed the stock: `setLine` enforces it on write and `resolveCart` on read.
+- Sold out products are always last and visibly unavailable.
+- Recommendations must fit the same slot (form factor and SATA/PCIe) and be in stock. An upgrade is never slower.
 
-## 5. Roles & permissions
-- **Ask for permissions, never for roles.** `src/config/access.ts` maps each permission to the roles that have it (`'items.manage': ['admin']`). Moving a feature between roles = one line there.
-- **In components:** `const { can, role } = useAccess(); can('cart.use')`, or `<Can permission="items.manage">…</Can>` (optional `fallback`).
-- **Routes:** wrap role-only screens in `Stack.Protected guard={can('…')} redirectTo="(tabs)"` (root layout) or `Tabs.Protected guard={…} redirectTo="index"`. For tabs also set `href: null` when not allowed (hides the button; our sidebar/top bar skip hidden tabs via `visibleTabs`).
-- **Role-specific screens:** one route that renders per permission (Home → `AdminDashboard` / `CustomerHome` in `components/dashboards/`), not one route per role.
-- **Data visibility:** pass role-dependent filters to the repository (Explore: non-managers only get `active: true`).
-- `User.role` comes from auth (mock: `brand.demoUsers` + `DEFAULT_ROLE` for sign-ups; old sessions without a role fall back to `DEFAULT_ROLE`).
-- **The client only hides UI.** The backend MUST enforce the same rules (API authorization / Supabase RLS policies by role).
-- New role: add it to `ROLES` + i18n `roles.<role>` + the permissions it gets (+ a demo user). New permission: add the key, then use it.
+## 5. Access
+- The store is public. Signing in is optional (mock auth) and must never block browsing or buying.
 
 ## 6. Mandatory stack: ALWAYS use it
 - **UI: React Native Paper (MD3).** `Button`, `TextInput`, `Card`, `List.Item`, `Chip`, `Searchbar`, `Dialog` + `Portal`, `SegmentedButtons`, `Avatar`, `Icon`, `IconButton`, `Text` with `variant`. Don't hand-roll buttons, inputs or cards. Don't use shadcn, Tamagui or NativeWind.
 - **Logo:** `<Logo />` (`@/components/logo`). **Icons:** MaterialCommunityIcons names.
 - **Forms:** react-hook-form + **Zod 4** + `zodResolver`. Schema in `schemas.ts`, type via `z.infer`. Submit with `onPress={() => onSubmit()}` (passing `handleSubmit` directly fails the typecheck). Form kit (`@/components/form`), every field takes `control`, `name`, `label` and translates Zod keys:
-  - `FormTextInput` (text/password/multiline) · `FormNumberInput` (value is a `number`; `prefix={currencySymbol()} decimals={2}` for money, `step` for quantities) · `FormSelect` (options in an animated sheet; search when > 8) · `FormDateInput` (`'YYYY-MM-DD'`, own `Calendar`) · `FormRadioGroup` (2–4 options as cards) · `FormChips` (multi, `string[]`) · `FormSwitch` · `FormCheckbox` · `FormImagePicker` (URI; data: URI on web).
-  - Custom fields: reuse `FieldMessage` + `useFieldShake` + `PickerTrigger`. `<ItemForm>` is the reference.
+  - `FormTextInput` (text/password/multiline) · `FormCheckbox`. Custom fields reuse `FieldMessage` + `useFieldShake`.
   - Zod 4: `z.email()`, `z.url()` (not `z.string().email()`); custom messages as a string or `{ error }`.
 - **Overlays:** `Sheet` (bottom sheet on phones, dialog on wide) for pickers/filters; `ConfirmDialog` (`tone="danger"`) for delete/sign out. Don't hand-roll `Modal`s or Paper `Dialog`s for these.
 - **Global state:** `useAppStore()`. Add state following the 3 steps in the `store.tsx` header comment.
 - **Toast:** `useToast()` → `toast(t('profile.updated'))` or `toast({ message, action })`.
 - **Async data:** `useAsync(fn, deps)` → {data, loading, error, reload, refresh, refreshing} (errors are already logged).
-- **Loading = skeleton, not spinner:** `SkeletonGrid` (+ `SkeletonSearchHeader`), `DetailSkeleton`, `DashboardSkeleton`, or a custom one with `SkeletonGroup` + `Skeleton` (`width`, `height`, `circle`, `aspectRatio`) + `SkeletonText`. Errors/empty: `ErrorState message={errorMessage(error)}` and `EmptyState`.
+- **Loading = skeleton, not spinner:** `ProductGridSkeleton`, `DetailSkeleton`, or a custom one with `SkeletonGroup` + `Skeleton` (`width`, `height`, `circle`, `aspectRatio`) + `SkeletonText`. Errors/empty: `ErrorState message={errorMessage(error)}` and `EmptyState`.
 - **Motion:** use `@/components/motion` + hooks, never ad-hoc animations:
-  - `FadeInView` (enter fade/rise, `index` for stagger; `GridList` already staggers items), `PressableScale` (press/hover scale for cards and tiles), `usePop` (feedback: favorite, badges), `useShake` (errors; form fields already shake on failed submit).
+  - `FadeInView` (enter fade/rise), `PressableScale` (press/hover scale for cards and tiles), `usePop` (feedback: favorite, badges), `useShake` (errors; form fields already shake on failed submit).
   - **Don't use Reanimated `entering`/`exiting` layout animations on web**: they leave elements `position: absolute` and break flex layouts. Animate opacity/transform only.
   - Durations from `Motion` tokens. Reanimated respects the OS "reduce motion" setting.
 - **Web HTML gotchas (react-native-web):** never nest pressables that render `<button>` (Paper `IconButton`, `Chip`, `TextInput.Icon`, `RadioButton`, `Card onPress`) inside another pressable: put the action beside it as an overlay, use a plain view, or use a non-button role (`combobox`). React logs "cannot contain a nested button".
@@ -109,7 +95,7 @@ Reusable base to quickly build an app that runs on iOS, Android and web, and shi
   - Secondary links (`brand.navigation.links`) go to the sidebar "More" section or the header user menu. Tab badges (`tabBarBadge`) show in all bars and pop when they change. Colors for both variants come from `useNavPalette`.
 - Page transitions are already wired: native slide (Stack), cross-fade (Tabs) and a web enter animation in `<Screen>` (`ui/page-transition.web.tsx`). Don't add per-screen animations for navigation.
 - `<Screen width="narrow|medium|wide|full">`: narrow = forms/profile, medium = reading/legal, wide = dashboards/grids/details. `footer` is sticky on phones and inline on wide screens.
-- Card lists: `GridList` + `MediaCard`. Details on `isWide` = 2 columns. Auth: `AuthShell`.
+- Product lists: `ProductGrid` (2 columns on phones). Details on `isWide` = 2 columns. Auth: `AuthShell`.
 - Check at 400px, ~900px and 1440px.
 
 ## 8. React best practices (mandatory)
@@ -124,7 +110,7 @@ Reusable base to quickly build an app that runs on iOS, Android and web, and shi
 - **Strict TypeScript:** no `any` (if unavoidable, comment why); form and API types inferred from Zod.
 
 ## 9. React Native best practices
-- **Lists are always virtualized** (`GridList` / `FlatList`); never `.map` long lists inside a `ScrollView`.
+- **Lists are always virtualized** (`ProductGrid` / `FlatList`); never `.map` long lists inside a `ScrollView`.
 - **Styles in `StyleSheet.create` outside the component.** Dynamic values only as small overrides.
 - **Images with `expo-image`** and a defined size or `aspectRatio` (no layout shift).
 - **Safe area & keyboard:** use `<Screen>` (includes `SafeAreaView` + `KeyboardAvoidingView`).
@@ -143,7 +129,6 @@ Reusable base to quickly build an app that runs on iOS, Android and web, and shi
 - **Validate API responses with Zod:** `api('/items', { schema: z.array(ItemSchema) })`.
 - **Visible, recoverable errors:** `ErrorState` with `onRetry`, translated human messages (no stack traces).
 - **No secrets on the client:** every `EXPO_PUBLIC_*` var and the whole web bundle are public.
-- Mocks and the real API share signatures: repositories switch with `env.dataSource`; other services (auth, push) with `env.useMocks`.
 
 ## 12. Testing
 - Jest (`jest-expo`) + React Native Testing Library. Reanimated is mocked by `src/test/reanimated-mock.ts` (the official 4.7 mock crashes under jest-expo): animations resolve instantly. Tests next to the code in `__tests__/` (`*.test.ts(x)`), written in English.
@@ -154,11 +139,9 @@ Reusable base to quickly build an app that runs on iOS, Android and web, and shi
 
 ## 13. Structure
 - `src/app/` (Expo Router). `_layout.tsx`: providers + `ErrorBoundary` + language sync + **protected routes** (`Stack.Protected` with `guard` + `redirectTo` = route **name**).
-  - Private: `(tabs)/index` (per-role home: admin dashboard / customer home), `(tabs)/explore` (list: search, filters, sort, infinite scroll, FAB), `(tabs)/cart` (cart with badge; customers only), `(tabs)/profile` (theme + language), `details/[id]` (details: cart, favorite, edit, delete), `items/new` + `items/[id]/edit` (`ItemForm`; `items.manage` only), `edit-profile`.
-  - Guests only: `login`, `register`, `forgot-password`. Public: `terms`, `privacy`, `+not-found`.
-  - New private screen: create the file and register it inside `Stack.Protected guard={isAuthed}`. New tab: `(tabs)/_layout.tsx`.
-- `src/components/`: `ui/` (Screen, PageTransition, Section, GridList, Sheet, ConfirmDialog, states, skeletons), `form/` (form kit), `motion/`, `items/` (ItemCard, ItemForm, ExploreToolbar, FavoriteButton, CartLineRow), `dashboards/` (AdminDashboard, CustomerHome, Greeting, StatCard), `can`, `navigation/` (WideTabBar, sidebar/, top-bar/, palette, NavBadge), `profile/`, `logo`, `media-card`, `auth-shell`, `auth-header`, `legal-page`, `screen-skeletons`, `toast`, `app-error`.
-- `src/config/` (brand, env, access, pwa) · `src/i18n/` · `src/constants/` (theme, paper-theme) · `src/data/` (repository/, items, dashboard, cart, auth, push, store) · `src/hooks/` · `src/lib/` (api, errors, schemas, format, color, storage, logger, image-picker, push, pwa) · `src/test/` (render helper, Reanimated mock).
+  - Public: `(tabs)/index` (catalog), `(tabs)/cart`, `(tabs)/profile`, `product/[id]`, `thank-you`, `terms`, `privacy`, `+not-found`. Guests only: `login`, `register`, `forgot-password`. Signed in: `edit-profile`.
+- `src/components/`: `products/` (cards, grid, toolbar, filters, stepper, recommendations), `ui/` (Screen, Section, Sheet, ConfirmDialog, states, skeletons), `form/`, `motion/`, `navigation/`, `profile/`.
+- `src/config/` (brand, env, pwa) · `src/i18n/` · `src/constants/` (theme, paper-theme) · `src/data/` (catalog, product, product-query, recommendations, cart, auth, store) · `src/hooks/` · `src/lib/` (api, errors, schemas, format, color, storage, logger, share, pwa) · `src/test/` (render helper, Reanimated mock).
 
 ## 14. Workflow
 - Expo SDK 58, TS 6, Zod 4, i18next 27 and RNTL 14 changed APIs: when in doubt, `npx @expo/agent-cli docs:search` or the official docs; don't trust memory.
@@ -168,4 +151,4 @@ Reusable base to quickly build an app that runs on iOS, Android and web, and shi
 - Formatting: Prettier with the repo's `.prettierrc.json` (single quotes, 120 columns): `npm run format` / `format:check`. CI (`.github/workflows/ci.yml`) runs format check, `npm run check` and `build:web` on every push/PR.
 - Small commits with clear English messages.
 - Log every relevant decision and every correction made to AI output in `NOTES.md`.
-- Deploy: `npm run deploy` (export + vercel --prod). It's an SPA (`web.output: "single"` + rewrites in `vercel.json`).
+- Deploy: every push to `main` is published by Vercel. It's an SPA (`web.output: "single"` + rewrites in `vercel.json`).
