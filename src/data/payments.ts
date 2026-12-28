@@ -38,7 +38,11 @@ export async function createPayment(lines: CartLine[]) {
 /** Asks Stripe, through the server, if the payment was really made: the URL alone proves nothing. */
 export async function confirmPayment(sessionId: string) {
   const schema = z.object({ paid: z.boolean(), total: z.number() });
-  const { paid, total } = await fetchJson(`${ENDPOINT}?session_id=${encodeURIComponent(sessionId)}`, { schema });
+  const { paid, total } = await fetchJson(`${ENDPOINT}?session_id=${encodeURIComponent(sessionId)}`, { schema }).catch(
+    () => {
+      throw new AppError('payment.errors.confirm'); // the money may have moved: don't invite to pay again
+    },
+  );
   if (!paid) throw new AppError('payment.errors.notPaid');
   return { id: sessionId.slice(-6).toUpperCase(), total };
 }

@@ -215,12 +215,14 @@ const en = {
     errors: {
       stock: 'The stock changed. Reload the page and check your cart.',
       open: "We couldn't open the payment. Try again or place a demo order.",
+      confirm:
+        "We couldn't confirm your payment. If you already paid, don't pay again: tap Retry. Your cart is still saved.",
       notPaid: "The payment wasn't completed. Your cart is still saved.",
     },
   },
   thanks: {
     paid: 'Order {{id}} paid with Stripe in test mode. No real money was charged and nothing will be shipped.',
-    navTitle: 'Order confirmed',
+    navTitle: 'Your order',
     title: 'Thanks for your order!',
     demo: 'Demo order {{id}}. Nothing was charged and nothing will be shipped.',
     summary: 'What you ordered',

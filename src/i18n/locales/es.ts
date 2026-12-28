@@ -212,12 +212,14 @@ const es: Translation = {
     errors: {
       stock: 'El inventario cambió. Recarga la página y revisa tu carrito.',
       open: 'No pudimos abrir el pago. Intenta de nuevo o haz un pedido de prueba.',
+      confirm:
+        'No pudimos confirmar tu pago. Si ya pagaste, no pagues otra vez: toca Reintentar. Tu carrito sigue guardado.',
       notPaid: 'El pago no se completó. Tu carrito sigue guardado.',
     },
   },
   thanks: {
     paid: 'Pedido {{id}} pagado con Stripe en modo de prueba. No se cobró dinero real ni se enviará ningún producto.',
-    navTitle: 'Pedido confirmado',
+    navTitle: 'Tu pedido',
     title: '¡Gracias por tu pedido!',
     demo: 'Pedido de prueba {{id}}. No se cobró nada ni se enviará ningún producto.',
     summary: 'Lo que pediste',

@@ -37,6 +37,19 @@ In the cart, "Pagar con Stripe (prueba)" opens Stripe's page in test mode. No re
 | Expiry date | Any future date, such as `12/34` |
 | CVC, name and email | Any |
 
+Never use a real card. Other test cards show what happens when something goes wrong (same date, CVC and name):
+
+| Card | Result |
+|---|---|
+| `4242 4242 4242 4242` | Paid |
+| `4000 0000 0000 0002` | Declined |
+| `4000 0000 0000 9995` | Not enough funds |
+| `4000 0000 0000 0069` | Expired card |
+| `4000 0000 0000 0127` | Wrong CVC |
+| `4000 0025 0000 3155` | The bank asks for confirmation (3D Secure): "Complete" pays, "Fail" rejects |
+
+After a rejected card, the shopper can try another one on the same page or go back. The cart is kept until Stripe confirms the payment.
+
 `api/checkout.ts` checks prices and stock, creates the payment and confirms it with Stripe. It needs `STRIPE_SECRET_KEY` (a test key) on the server; without it, the button is hidden and demo orders still work. `npm run web` doesn't run this function, so the button only shows on the deployed site.
 
 ### See the loading, empty and error states

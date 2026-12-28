@@ -84,14 +84,18 @@ How this app was built with AI: what was asked, what was decided, and what had t
 | Analytics settings | A mistyped PostHog key would have stopped the whole store from opening | An invalid key only turns PostHog off |
 | Install steps | The step numbers were white on white: the color meant for text on blue buttons. Tests passed; a screenshot showed it | Uses the brand color |
 | Stripe request | It used `payment_method_types`, which Stripe removed in September 2026. The tests with a simulated Stripe passed; the first request to Stripe failed | Uses the new parameter, and the API version is pinned |
+| Return from a failed payment | The page title said "Order confirmed" above the error, and the message was a generic server error, which invited people to pay twice | Neutral title, and a message that asks to retry the check instead of paying again |
 | Filter panel | Dozens of options with 0 results | Hidden unless selected |
 
 ### Verification
 
-- 117 automated tests: search, stock limits, cart changes, recommendations, payments, partial API failures and out-of-order responses.
+- 120 automated tests: search, stock limits, cart changes, recommendations, payments, partial API failures and out-of-order responses.
 - Whole purchase flow in emulated phone size, plus tablet and desktop, light and dark. Not tested on a physical phone or as a native build.
 - Scrolling through the catalog (desktop computer, development build): 16.6 ms median frame, 24.5 ms at the 95th percentile, at most 51 cards mounted.
 - A complete payment on Stripe's test page with card 4242 4242 4242 4242: the order was confirmed with Stripe and the cart was emptied.
+- Payment errors, checked in the browser. The cart is kept in all of them:
+  - On Stripe's page: declined, not enough funds, expired card, wrong CVC and the bank's confirmation step. Test cards are in the README.
+  - In the store: stock changed, server or connection down, going back without paying, unpaid order and payment that can't be confirmed.
 - The API's `slow`, `empty` and `error` modes, including recovery with "Retry". They can be opened with `/?simulate=error`.
 
 ### Known limitations and next steps
