@@ -279,7 +279,7 @@ const en = {
   pwa: {
     install: 'Install app',
     howTo: 'How to install',
-    devices: { ios: 'iPhone', android: 'Android', desktop: 'Computer' },
+    devices: { ios: 'iPhone', android: 'Android', desktop: 'PC / Mac' },
     steps: {
       ios: [
         'Open this page in Safari.',

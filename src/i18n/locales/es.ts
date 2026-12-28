@@ -283,7 +283,7 @@ const es: Translation = {
   pwa: {
     install: 'Instalar app',
     howTo: 'Cómo instalar',
-    devices: { ios: 'iPhone', android: 'Android', desktop: 'Computadora' },
+    devices: { ios: 'iPhone', android: 'Android', desktop: 'PC / Mac' },
     steps: {
       ios: [
         'Abre esta página en Safari.',
