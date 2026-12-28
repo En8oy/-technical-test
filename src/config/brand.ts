@@ -103,6 +103,8 @@ export const brand = {
 
   // ── Demo account (mock auth; button on the login screen) ──────────────────
   demoUser: { name: 'Cliente Demo', email: 'demo@demo.com', password: 'Demo1234' },
+  // Opens the stats panel. Public like everything in the bundle: it protects nothing sensitive.
+  demoAdmin: { name: 'Admin Demo', email: 'admin@demo.com', password: 'Demo1234' },
 };
 
 export type Brand = typeof brand;

@@ -13,7 +13,9 @@ import { AppError } from '@/components/app-error';
 import { ToastProvider } from '@/components/toast';
 import { LoadingState } from '@/components/ui';
 import { NavThemeDark, NavThemeLight, PaperDark, PaperLight } from '@/constants/paper-theme';
+import { isAdmin } from '@/data/auth';
 import { AppStoreProvider, useAppStore } from '@/data/store';
+import { useStoreTracking } from '@/hooks/use-analytics';
 import { useDocumentTitle } from '@/hooks/use-document-title';
 import { useTheme } from '@/hooks/use-theme';
 import i18n, { LANGUAGES, resolveLanguage } from '@/i18n'; // importing initializes i18next
@@ -59,6 +61,7 @@ function Shell() {
   const isAuthed = !!user;
   useApplyLanguage();
   useServiceWorker();
+  useStoreTracking();
   useDocumentTitle(hydrated);
 
   return (
@@ -87,6 +90,11 @@ function Shell() {
               {/* Only for signed-in users */}
               <Stack.Protected guard={isAuthed} redirectTo="login">
                 <Stack.Screen name="edit-profile" options={{ title: t('nav.editProfile') }} />
+              </Stack.Protected>
+
+              {/* Shopper stats */}
+              <Stack.Protected guard={isAdmin(user)} redirectTo="login">
+                <Stack.Screen name="admin" options={{ title: t('admin.title') }} />
               </Stack.Protected>
 
               {/* Only for guests */}

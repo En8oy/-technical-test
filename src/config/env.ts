@@ -15,11 +15,16 @@ const schema = z.object({
   appEnv: z.enum(['development', 'preview', 'production']).default('development'),
   /** Base URL for api(). Public catalog API, no credentials needed. */
   apiUrl: z.url().default('https://www.cyberpuerta.mx/api-internal/hiring'),
+  /** PostHog project token (phc_…): public, write-only. Empty = analytics stay on the device. */
+  posthogKey: z.string().startsWith('phc_').optional(),
+  posthogHost: z.url().default('https://us.i.posthog.com'),
 });
 
 const parsed = schema.safeParse({
   appEnv: process.env.EXPO_PUBLIC_APP_ENV || undefined,
   apiUrl: process.env.EXPO_PUBLIC_API_URL || undefined,
+  posthogKey: process.env.EXPO_PUBLIC_POSTHOG_KEY || undefined,
+  posthogHost: process.env.EXPO_PUBLIC_POSTHOG_HOST || undefined,
 });
 
 if (!parsed.success) {

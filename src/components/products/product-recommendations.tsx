@@ -23,7 +23,13 @@ export function ProductRecommendations({ product }: { product: Product }) {
   return (
     <Section title={t(soldOut ? 'recommendations.titleSoldOut' : 'recommendations.title')}>
       {suggestions.map((s) => (
-        <RecommendationCard key={s.product.id} kind={s.kind} product={s.product} comparedTo={product} />
+        <RecommendationCard
+          key={s.product.id}
+          kind={s.kind}
+          placement="product"
+          product={s.product}
+          comparedTo={product}
+        />
       ))}
     </Section>
   );
